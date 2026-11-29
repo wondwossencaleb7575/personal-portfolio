@@ -1,26 +1,146 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/animations.css";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------- Base ---------- */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    min-height: 100svh;
+    background-color: var(--color-bg);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    /* Horizontal sequences translate wide tracks; never let them widen the page. */
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  /* Targets of in-page navigation receive programmatic focus only. */
+  [tabindex="-1"]:focus {
+    outline: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Components ---------- */
+
+@layer components {
+  /* Technical label — JetBrains Mono, uppercase, tracked */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .gutter {
+    padding-inline: var(--gutter);
+  }
+
+  .chapter-pad {
+    padding-block: var(--section-pad-y);
+  }
+
+  /* Outlined display type for secondary words */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(233 238 247 / 0.38);
+  }
+
+  /* Masked line for reveal animations (child translates inside) */
+  .line-mask {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: calc(var(--z-preloader) + 1);
+    transform: translateY(-200%);
+    padding: 0.75rem 1rem;
+    background: var(--color-accent);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  /* Film grain — a fixed, static texture for cinematic depth. */
+  .grain {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-grain);
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Horizontal track: vertical stack by default (mobile, tablet, reduced
+     motion, no JS). HorizontalTrack sets data-mode="horizontal" only when
+     the pinned desktop sequence is actually running. */
+  .h-track {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  @media (min-width: 768px) {
+    .h-track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .h-track[data-mode="horizontal"] {
+    display: flex;
+    width: max-content;
+    gap: clamp(2rem, 3vw, 3.5rem);
+    will-change: transform;
+  }
+
+  .h-track[data-mode="horizontal"] > * {
+    width: min(34rem, 42vw);
+    flex-shrink: 0;
+  }
 }

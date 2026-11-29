@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Caleb Wondwossen — Portfolio
 
-## Getting Started
+A cinematic, scroll-driven personal portfolio for Caleb Wondwossen: developer, founder of Eagle Labs, creative technologist.
+**Build. Solve. Launch.**
 
-First, run the development server:
+Phase 1 of 6: the foundation, the design system and the scroll and animation architecture. See
+[`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md) for the full delivery report.
+
+## Stack
+
+Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · GSAP 3 + ScrollTrigger · Lenis · three.js + React Three Fiber
+
+## Run locally
+
+Requires Node.js 20.9 or newer (developed on Node 22).
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build (includes type checking) |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test:e2e` | Browser acceptance checks against a running server on port 3000 (needs Playwright, see below) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The browser checks use Playwright, which is not a project dependency. Install it once with
+`npm i -D playwright && npx playwright install chromium`, then start the app (`npm run build && npm start`) and run
+`npm run test:e2e`. `tests/lifecycle.e2e.mjs` runs against `npm run dev` and checks StrictMode cleanup.
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/            layout (fonts, metadata), page (chapter order), loading, globals.css
+  chapters/       one folder per chapter (Arrival … Connection) — Server Components
+  components/
+    layout/       SiteShell, ChapterWrapper (+ ChapterLabel)
+    motion/       SmoothScroll (Lenis), ScrollScene, HorizontalTrack, Reveal
+    navigation/   Navbar, MenuOverlay, ScrollProgress
+    three/        SceneSlot (loader/decider), SceneCanvas (R3F, lazy), SceneFallback (CSS)
+    ui/           Button, Preloader
+  data/           navigation.ts (chapters), profile.ts, projects.ts — all copy lives here
+  hooks/          useMotion (GSAP lifecycle), useActiveChapter, useReducedMotion, …
+  lib/
+    animations/   gsap.ts (plugin registration), scenes.ts (chapter timelines), tokens.ts, media.ts
+    scroll/       lenis.ts (instance holder), scrollState.ts, scrollTo.ts
+    utils/        siteReady.ts, webgl.ts, cn.ts
+  styles/         tokens.css (design tokens → Tailwind theme), animations.css (CSS-only motion)
+tests/            Playwright acceptance + lifecycle scripts
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Content rules
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All copy is in `src/data/`. It comes from Caleb's published Eagle Labs site and the Phase 1 brief. Do not add dates,
+statistics, clients, testimonials or achievements Caleb hasn't provided. Unknown values are `null` and render as
+"to be added".
