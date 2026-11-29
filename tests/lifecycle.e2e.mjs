@@ -32,7 +32,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(1500);
   const c = await state();
   console.log("after resize back to desktop:", JSON.stringify(c));
-  const ok = a.pins === 2 && b.pins === 0 && c.pins === 2 && c.track === "horizontal" && Math.abs(a.height - c.height) < 4;
+  const ok = a.pins === 3 && b.pins === 0 && c.pins === 3 && c.track === "horizontal" && Math.abs(a.height - c.height) < 4;
   console.log(ok ? "PASS lifecycle" : "FAIL lifecycle");
   console.log("console warnings/errors:", msgs.length ? msgs.join("\n") : "none");
   await browser.close();

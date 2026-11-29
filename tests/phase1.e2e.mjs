@@ -61,7 +61,7 @@ async function scrollToY(page, y) {
     check("desktop: Lenis active (single instance)", info.lenisClass, `version ${info.lenisVersion}`);
     check("desktop: 8 chapters in order", info.chapters.length === 8, info.chapters.join(","));
     check("desktop: one h1, a h2 per chapter (+)", info.h1 === 1 && info.h2 >= 7, `h1=${info.h1} h2=${info.h2}`);
-    check("desktop: 2 pinned scenes (identity + work)", info.pinSpacers === 2, `pin-spacers=${info.pinSpacers}`);
+    check("desktop: 3 pinned scenes (arrival + identity + work)", info.pinSpacers === 3, `pin-spacers=${info.pinSpacers}`);
     check("desktop: horizontal track active", info.trackMode === "horizontal");
     check("desktop: WebGL scene mounted", info.canvas, `mode=${info.sceneMode}`);
     check("desktop: no horizontal page overflow", info.overflowX <= 0, `overflow=${info.overflowX}`);
@@ -249,7 +249,7 @@ async function scrollToY(page, y) {
       trackMode: document.querySelector(".h-track")?.dataset.mode ?? "vertical",
       overflowX: document.documentElement.scrollWidth - window.innerWidth,
     }));
-    check("tablet: identity pinned, work vertical", info.pinSpacers === 1 && info.trackMode === "vertical", JSON.stringify(info));
+    check("tablet: arrival + identity pinned, work vertical", info.pinSpacers === 2 && info.trackMode === "vertical", JSON.stringify(info));
     check("tablet: no horizontal overflow", info.overflowX <= 0);
     const y = await page.evaluate(() => document.getElementById("work").getBoundingClientRect().top + scrollY);
     await scrollToY(page, y + 40);
@@ -270,8 +270,8 @@ async function scrollToY(page, y) {
       lenis: document.documentElement.classList.contains("lenis"),
       pinSpacers: document.querySelectorAll(".pin-spacer").length,
       trackMode: document.querySelector(".h-track")?.dataset.mode ?? "vertical",
-      charOpacity: getComputedStyle(document.querySelector('[data-arrival="char"]')).opacity,
-      charTransform: getComputedStyle(document.querySelector('[data-arrival="char"]')).transform,
+      charOpacity: getComputedStyle(document.querySelector('[data-hero="line"]')).opacity,
+      charTransform: getComputedStyle(document.querySelector('[data-hero="line"]')).transform,
       fillClip: getComputedStyle(document.querySelector('[data-identity="fill"]')).clipPath,
       hidden: [...document.querySelectorAll("main *")].filter((el) => {
         const cs = getComputedStyle(el);
@@ -304,7 +304,7 @@ async function scrollToY(page, y) {
       mode: document.querySelector("[data-scene-mode]")?.dataset.sceneMode,
     }));
     await page.screenshot({ path: `${out}/nowebgl-arrival.png` });
-    check("no-WebGL: CSS fallback, no canvas", !info.canvas && info.mode === "fallback", JSON.stringify(info));
+    check("no-WebGL: static fallback, no canvas", !info.canvas && info.mode === "fallback", JSON.stringify(info));
     check("no-WebGL: no console errors", errors.length === 0, errors.join(" | "));
     await noGl.close();
   }

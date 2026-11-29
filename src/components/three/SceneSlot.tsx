@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
-import { onSiteReady } from "@/lib/utils/siteReady";
 import { supportsWebGL } from "@/lib/utils/webgl";
 import { SceneFallback } from "./SceneFallback";
 
@@ -12,36 +11,32 @@ const SceneCanvas = dynamic(() => import("./SceneCanvas"), { ssr: false });
 type Mode = "pending" | "webgl" | "fallback";
 
 /**
- * Decides whether — and when — the WebGL scene loads.
- * The CSS fallback always renders; the canvas is requested only after the
- * site is revealed and the browser is idle, and only if WebGL exists.
- * A lost GPU context drops back to the fallback cleanly.
+ * Decides whether the WebGL hero loads.
+ *
+ * The canvas mounts right after hydration (on idle) so it can build its
+ * environment and compile shaders *behind the preloader*; the Arrival
+ * timeline only plays the Stage 01 reveal once the scene reports ready.
+ * Without WebGL — or if the GPU context is lost — a static poster of the
+ * object takes its place. The CSS atmosphere always sits underneath.
  */
 export function SceneSlot() {
   const [mode, setMode] = useState<Mode>("pending");
 
   useEffect(() => {
-    let idleHandle: number | undefined;
-    const stopWaiting = onSiteReady(() => {
-      const decide = () => setMode(supportsWebGL() ? "webgl" : "fallback");
-      idleHandle =
-        typeof window.requestIdleCallback === "function"
-          ? window.requestIdleCallback(decide, { timeout: 1500 })
-          : window.setTimeout(decide, 200);
-    });
-    return () => {
-      stopWaiting();
-      if (idleHandle === undefined) return;
-      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
-      else window.clearTimeout(idleHandle);
-    };
+    const decide = () => setMode(supportsWebGL() ? "webgl" : "fallback");
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(decide, { timeout: 400 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const handle = window.setTimeout(decide, 50);
+    return () => window.clearTimeout(handle);
   }, []);
 
   const handleContextLost = useCallback(() => setMode("fallback"), []);
 
   return (
     <div aria-hidden className="absolute inset-0" data-scene-mode={mode}>
-      <SceneFallback />
+      <SceneFallback poster={mode === "fallback"} />
       {mode === "webgl" && <SceneCanvas onContextLost={handleContextLost} />}
     </div>
   );

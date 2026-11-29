@@ -16,6 +16,8 @@ export const profile = {
   company: "Eagle Labs",
   philosophy: ["Build.", "Solve.", "Launch."] as const,
   signature: "Ideas → Code → Impact.",
+  /** Original hero headline (Phase 2 brief direction), split into display lines. */
+  headline: ["Building", "what comes", "next."] as const,
   summary:
     "A developer from Ethiopia. After two years learning Python, HTML and CSS, Caleb works as a full-stack web developer, scriptwriter, AI automation builder and problem solver for businesses.",
 } as const;

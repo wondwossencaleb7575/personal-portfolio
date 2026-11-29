@@ -7,6 +7,9 @@
  * markup free of client JavaScript while every timeline lives in one
  * reviewable place, and each chapter can use a different approach.
  *
+ * The Arrival hero has its own choreography in src/chapters/Arrival/
+ * (it also drives the 3D scene), so it is not registered here.
+ *
  * Conventions
  * - Elements opt in with data-attributes (`data-identity="role"`), never
  *   class names, so styling can change without breaking motion.
@@ -15,39 +18,10 @@
  * - Selector strings are scoped to the scene root by gsap.matchMedia.
  */
 import type { MotionSetup } from "@/hooks/useMotion";
-import { onSiteReady } from "@/lib/utils/siteReady";
 import { gsap } from "./gsap";
 import { DURATION, EASE, SCRUB, STAGGER } from "./tokens";
 
 const q = (root: HTMLElement, selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
-
-/** 01 — Arrival: intro after the preloader, then the hero recedes on scroll. */
-const arrival: MotionSetup = ({ root, conditions }) => {
-  if (!conditions.motion) return;
-
-  const intro = gsap
-    .timeline({ paused: true, defaults: { ease: EASE.out, duration: DURATION.cinematic } })
-    .from('[data-arrival="char"]', { yPercent: 115, stagger: STAGGER.chars })
-    .from('[data-arrival="rule"]', { scaleX: 0, transformOrigin: "0% 50%", duration: DURATION.slow }, 0.3)
-    .from('[data-arrival="fade"]', { autoAlpha: 0, y: 24, stagger: STAGGER.items, duration: DURATION.slow }, 0.45);
-
-  const stopWaiting = onSiteReady(() => intro.play());
-
-  gsap.to('[data-arrival="content"]', {
-    yPercent: -14,
-    autoAlpha: 0,
-    ease: EASE.scrub,
-    scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
-  });
-  gsap.to('[data-arrival="scene"]', {
-    yPercent: 18,
-    scale: 0.9,
-    ease: EASE.scrub,
-    scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
-  });
-
-  return stopWaiting;
-};
 
 /**
  * 02 — Identity: the representative PINNED sequence.
@@ -155,6 +129,6 @@ const beyond: MotionSetup = ({ root, conditions }) => {
   });
 };
 
-export const scenes = { arrival, identity, journey, vision, beyond } satisfies Record<string, MotionSetup>;
+export const scenes = { identity, journey, vision, beyond } satisfies Record<string, MotionSetup>;
 
 export type SceneName = keyof typeof scenes;

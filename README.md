@@ -3,8 +3,9 @@
 A cinematic, scroll-driven personal portfolio for Caleb Wondwossen: developer, founder of Eagle Labs, creative technologist.
 **Build. Solve. Launch.**
 
-Phase 1 of 6: the foundation, the design system and the scroll and animation architecture. See
-[`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md) for the full delivery report.
+Phase 1 of 6 laid the foundation (design system, scrolling and animation architecture). Phase 2 built the
+cinematic 3D hero, "The Origin". Reports: [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md),
+[`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md).
 
 ## Stack
 
@@ -35,7 +36,11 @@ Open http://localhost:3000.
 
 The browser checks use Playwright, which is not a project dependency. Install it once with
 `npm i -D playwright && npx playwright install chromium`, then start the app (`npm run build && npm start`) and run
-`npm run test:e2e`. `tests/lifecycle.e2e.mjs` runs against `npm run dev` and checks StrictMode cleanup.
+`npm run test:e2e`. `tests/phase2.e2e.mjs` checks the 3D hero (stages, GPU memory, fallbacks), and
+`tests/lifecycle.e2e.mjs` runs against `npm run dev` and checks StrictMode cleanup.
+
+Add `?debug3d` to the URL to expose the renderer and hero state on `window`. Add `?quality=high|medium|low` to force a
+3D quality tier.
 
 ## Where things live
 
@@ -43,17 +48,20 @@ The browser checks use Playwright, which is not a project dependency. Install it
 src/
   app/            layout (fonts, metadata), page (chapter order), loading, globals.css
   chapters/       one folder per chapter (Arrival … Connection) — Server Components
+                  Arrival/ also owns its choreography (ArrivalAnimations.ts) and layout (arrival.css)
   components/
     layout/       SiteShell, ChapterWrapper (+ ChapterLabel)
     motion/       SmoothScroll (Lenis), ScrollScene, HorizontalTrack, Reveal
     navigation/   Navbar, MenuOverlay, ScrollProgress
-    three/        SceneSlot (loader/decider), SceneCanvas (R3F, lazy), SceneFallback (CSS)
+    three/        SceneSlot (loader/decider), SceneCanvas (R3F, lazy), SceneFallback (poster),
+                  HeroScene + HeroObject/Lighting/Camera/Particles/Atmosphere
     ui/           Button, Preloader
   data/           navigation.ts (chapters), profile.ts, projects.ts — all copy lives here
   hooks/          useMotion (GSAP lifecycle), useActiveChapter, useReducedMotion, …
   lib/
     animations/   gsap.ts (plugin registration), scenes.ts (chapter timelines), tokens.ts, media.ts
     scroll/       lenis.ts (instance holder), scrollState.ts, scrollTo.ts
+    three/        heroState.ts (GSAP ↔ 3D contract), geometry.ts, materials.ts, performance.ts
     utils/        siteReady.ts, webgl.ts, cn.ts
   styles/         tokens.css (design tokens → Tailwind theme), animations.css (CSS-only motion)
 tests/            Playwright acceptance + lifecycle scripts
