@@ -11,8 +11,8 @@ import { identityContent as content } from "@/data/profile";
  *   stage     (pinned on desktop) the headline fills line by line from
  *             outline to solid while the portrait frame opens and the
  *             facts strip settles — scene `identity` in scenes.ts
- *   intro     who Caleb is (facts only), then the intersection as a
- *             typographic equation
+ *   intro     Caleb's own introduction (verbatim), then the intersection
+ *             as a typographic equation
  */
 export function Identity() {
   return (
@@ -60,7 +60,20 @@ export function Identity() {
                 </div>
               )}
             >
-              {(photo) => <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />}
+              {(photo) => (
+                <>
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(min-width: 1024px) 30vw, 90vw"
+                    className="object-cover object-[50%_30%]"
+                  />
+                  {/* Grounds the photo in the page; the image itself is untouched. */}
+                  <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-bg/80 to-transparent" />
+                  <figcaption className="label absolute bottom-4 left-4 text-text">Caleb Wondwossen</figcaption>
+                </>
+              )}
             </Editable>
           </figure>
         </div>
@@ -77,11 +90,22 @@ export function Identity() {
 
       <div className="gutter pt-[clamp(4rem,10vh,8rem)] pb-(--section-pad-y)">
         <Reveal variant="stagger" className="grid gap-6 lg:grid-cols-12">
-          <p className="text-lead text-text lg:col-span-7 lg:col-start-2">{content.intro[0]}</p>
-          <p className="text-lead text-muted lg:col-span-7 lg:col-start-2">{content.intro[1]}</p>
-          <div className="lg:col-span-7 lg:col-start-2">
-            <Editable value={content.story}>{(story) => <p className="text-lead text-muted">{story}</p>}</Editable>
-          </div>
+          <p className="label lg:col-span-8 lg:col-start-2">In his words</p>
+          <blockquote className="grid gap-6 lg:col-span-8 lg:col-start-2">
+            <p className="font-display text-[clamp(1.4rem,2.3vw,2.2rem)] leading-snug tracking-[-0.015em] text-text">
+              <span aria-hidden className="text-accent">
+                &ldquo;
+              </span>
+              {content.intro[0]}
+            </p>
+            <p className="text-lead text-muted">
+              {content.intro[1]}
+              <span aria-hidden className="text-accent">
+                &rdquo;
+              </span>
+            </p>
+            <footer className="label text-text">— Caleb Wondwossen</footer>
+          </blockquote>
         </Reveal>
 
         <div className="mt-24 lg:mt-36">

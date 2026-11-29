@@ -17,7 +17,7 @@ interface SkillMatrixProps {
 export function SkillMatrix({ groups, projects }: SkillMatrixProps) {
   const rows = groups.flatMap((group) => group.skills.map((skill) => ({ ...skill, verb: group.verb })));
   const usedBy = (skillId: string) => projects.filter((p) => p.skills.includes(skillId));
-  const unshown = rows.filter((row) => usedBy(row.id).length === 0).map((row) => row.name);
+  const unshown = rows.filter((row) => usedBy(row.id).length === 0 && !row.evidence).map((row) => row.name);
 
   return (
     <div>
@@ -53,7 +53,12 @@ export function SkillMatrix({ groups, projects }: SkillMatrixProps) {
                   <span className="text-text">{row.name}</span>
                   {users.length === 0 && <span className="sr-only"> (not yet shown in a listed project)</span>}
                 </th>
-                {projects.map((project) => {
+                {users.length === 0 && row.evidence ? (
+                  <td colSpan={projects.length} className="py-4 text-center text-sm text-muted italic">
+                    {row.evidence}
+                  </td>
+                ) : null}
+                {(users.length > 0 || !row.evidence) && projects.map((project) => {
                   const used = project.skills.includes(row.id);
                   return (
                     <td key={project.slug} className="py-4 text-center">
@@ -84,7 +89,9 @@ export function SkillMatrix({ groups, projects }: SkillMatrixProps) {
                 <span className="text-text">{row.name}</span>
               </p>
               <ul className="mt-3 flex flex-wrap gap-2">
-                {users.length > 0 ? (
+                {users.length === 0 && row.evidence ? (
+                  <li className="text-sm text-muted italic">{row.evidence}</li>
+                ) : users.length > 0 ? (
                   users.map((project) => (
                     <li key={project.slug}>
                       <a href={`#project-${project.slug}`} className="label rounded-full border border-line px-3 py-1 hover:text-text">

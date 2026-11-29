@@ -2,17 +2,14 @@ import { Editable } from "@/components/content/Editable";
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { interests, personalNote, principles, themes } from "@/data/beyond";
 import { chapterHeadingId } from "@/data/navigation";
-import { visibleItems } from "@/data/site";
 
 /**
  * 07 — Beyond the Screen. The quiet chapter: more space, slower motion, no
  * pin. Caleb's published principles rise line by line; the threads that run
- * through his work surface one at a time; his own words (to be supplied)
- * close it. Nothing personal is invented.
+ * through his work surface one at a time; then what he plays off screen
+ * (guitar, keyboard — his stated interests) and room for his own philosophy. Nothing is invented.
  */
 export function Beyond() {
-  const extras = visibleItems(interests);
-
   return (
     <ChapterWrapper id="beyond" scene="beyond" className="overflow-clip" stageClassName="gutter relative isolate py-[8vh]">
       <div
@@ -47,15 +44,21 @@ export function Beyond() {
         </ul>
       </div>
 
-      <div className="mt-32 grid gap-6 md:mt-48 md:grid-cols-12">
-        <p className="label md:col-span-3">In his words</p>
-        <div className="grid gap-6 md:col-span-6">
-          <Editable value={personalNote}>{(note) => <p className="text-lead text-text">{note}</p>}</Editable>
-          {extras.map((item, i) => (
-            <Editable key={i} value={item}>
-              {(text) => <p className="text-muted">{text}</p>}
-            </Editable>
+      <div className="mt-32 grid gap-10 md:mt-48 md:grid-cols-12">
+        <p className="label md:col-span-3">Off screen</p>
+        <ul className="flex flex-wrap items-baseline gap-x-12 gap-y-4 md:col-span-9">
+          {interests.map((interest) => (
+            <li key={interest} className="font-display text-display font-medium text-text">
+              {interest}
+            </li>
           ))}
+        </ul>
+      </div>
+
+      <div className="mt-24 grid gap-6 md:grid-cols-12">
+        <p className="label md:col-span-3">In his words</p>
+        <div className="md:col-span-6">
+          <Editable value={personalNote}>{(note) => <p className="text-lead text-text">{note}</p>}</Editable>
         </div>
       </div>
     </ChapterWrapper>

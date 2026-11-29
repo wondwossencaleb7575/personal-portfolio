@@ -7,7 +7,7 @@
  * Never add dates, numbers, clients or achievements Caleb has not provided —
  * use placeholder() from ./site instead.
  */
-import { placeholder, type Editable } from "./site";
+import type { Editable } from "./site";
 
 export const profile = {
   name: "Caleb Wondwossen",
@@ -26,12 +26,18 @@ export const profile = {
 /** Chapter 02 — The Identity. */
 export const identityContent = {
   headline: ["Turning ideas", "into digital", "experiences."] as const,
+  /** Caleb's own introduction (content brief), verbatim, in two paragraphs. */
   intro: [
-    "Caleb is a developer from Ethiopia who began learning to program in Grade 9 — starting with Python, HTML and CSS.",
-    "Today he builds full-stack websites and web apps, writes automation and bot scripts, and brings AI into practical tools — for schools, small businesses and organizations, under his own brand, Eagle Labs.",
+    "I'm Caleb Wondwossen, a developer, founder, and creative technologist driven by curiosity and the desire to build meaningful things. My journey into technology began in Grade 9, when I started exploring programming.",
+    "Since then, I've continued developing my skills in software development and exploring how technology can solve real-world problems. Through Eagle Labs, I'm working toward a bigger vision at the intersection of education, software, and artificial intelligence.",
   ],
-  story: placeholder("A short personal story in Caleb's own words — what got him into building") as Editable<string>,
-  portrait: placeholder("Portrait photo of Caleb (4:5, at least 1200px tall)") as Editable<{ src: string; alt: string }>,
+  /** Supplied by Caleb (cropped to 4:5, metadata stripped). */
+  portrait: {
+    src: "/identity/caleb-wondwossen.webp",
+    width: 1200,
+    height: 1500,
+    alt: "Portrait of Caleb Wondwossen outdoors, wearing sunglasses",
+  } as Editable<{ src: string; width: number; height: number; alt: string }>,
   /** Where technology, creativity and problem-solving meet. */
   intersection: [
     { name: "Technology", line: "Python, full-stack web and AI tools — the means of building." },

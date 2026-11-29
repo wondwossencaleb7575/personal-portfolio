@@ -3,7 +3,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { eagleLabs } from "@/data/eagleLabs";
 import { chapterHeadingId } from "@/data/navigation";
 import { getProject } from "@/data/projects";
-import { PlaceholderChip } from "@/components/content/Editable";
 
 const depths = [0.6, 1.2, 0.9];
 const indents = ["md:pl-0", "md:pl-[16%]", "md:pl-[32%]"];
@@ -31,9 +30,13 @@ export function Vision() {
           <span className="block">Eagle</span>
           <span className="block pl-[0.5em] text-outline">Labs</span>
         </h2>
-        <Reveal variant="stagger" className="grid gap-4 md:col-span-6 md:col-start-7">
+        <Reveal variant="stagger" className="grid gap-6 md:col-span-6 md:col-start-7">
           <p className="text-lead text-text">{eagleLabs.statement}</p>
-          <p className="text-muted">{eagleLabs.ambition}</p>
+          <div className="border-l border-accent pl-5">
+            <p className="label text-accent-soft">{eagleLabs.ambition.label}</p>
+            <p className="mt-2 font-display text-title text-text">{eagleLabs.ambition.text}</p>
+            <p className="label mt-3">An ambition, not a claim — the work starts below.</p>
+          </div>
         </Reveal>
       </header>
 
@@ -45,7 +48,7 @@ export function Vision() {
             aria-hidden
             data-vision="word"
             data-depth={depths[i]}
-            className={`block ${indents[i]} ${i === 1 ? "text-accent" : i === 2 ? "text-outline" : ""}`}
+            className={`block uppercase ${indents[i]} ${i === 1 ? "text-accent" : i === 2 ? "text-outline" : ""}`}
           >
             {word}
           </span>
@@ -71,7 +74,7 @@ export function Vision() {
               </div>
               <div className="mt-auto border-t border-line pt-4">
                 <p className="label mb-3">Caleb&rsquo;s work here</p>
-                {direction.work.length > 0 ? (
+                {direction.work.length > 0 && (
                   <ul className="grid gap-2">
                     {direction.work.map((slug) => {
                       const project = getProject(slug);
@@ -91,8 +94,18 @@ export function Vision() {
                       );
                     })}
                   </ul>
-                ) : (
-                  <PlaceholderChip hint="An AI project, once one is published" />
+                )}
+                {direction.activities.length > 0 && (
+                  <ul className={`grid gap-2 ${direction.work.length > 0 ? "mt-3" : ""}`}>
+                    {direction.activities.map((activity) => (
+                      <li key={activity} className="flex gap-2 text-sm text-muted">
+                        <span aria-hidden className="text-accent-soft">
+                          —
+                        </span>
+                        {activity}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             </li>

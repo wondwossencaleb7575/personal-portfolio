@@ -1,8 +1,9 @@
 /**
  * Chapter 07 — Beyond the Screen.
- * `principles` are Caleb's own published words (Eagle Labs site).
- * `themes` are the threads the brief names; their text stays a placeholder
- * until Caleb writes it — beliefs and hobbies are never invented.
+ * `principles`: Caleb's own published words (Eagle Labs site).
+ * `interests`: from Caleb's content brief.
+ * `personalNote`: Caleb will add his personal philosophy later — it stays a
+ * placeholder; beliefs are never invented.
  */
 import { placeholder, type Editable } from "./site";
 
@@ -15,8 +16,7 @@ export const principles = [
 
 export const themes = ["Curiosity", "Learning", "Building", "Problem-solving", "Long-term thinking", "Meaningful technology"] as const;
 
-export const personalNote: Editable<string> = placeholder(
-  "A few sentences in Caleb's own words: what he cares about beyond the code",
-);
+export const personalNote: Editable<string> = placeholder("Caleb's personal philosophy, in his own words (to be added later)");
 
-export const interests: readonly Editable<string>[] = [placeholder("Interests outside of work (optional)")];
+/** Off-screen interests. */
+export const interests = ["Guitar", "Keyboard"] as const;

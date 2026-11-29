@@ -1,6 +1,7 @@
 import { isPlaceholder } from "@/data/site";
 import { PlaceholderChip } from "@/components/content/Editable";
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
+import { ChannelIcon } from "@/components/content/ChannelIcon";
 import { Reveal } from "@/components/motion/Reveal";
 import { chapterHeadingId } from "@/data/navigation";
 import { channels, closing } from "@/data/socials";
@@ -8,9 +9,9 @@ import { SHOW_PLACEHOLDERS } from "@/data/site";
 
 /**
  * 08 — The Connection. The closing line answers the hero's
- * "Building what comes next." Channels come from data/socials.ts; any not
- * yet supplied render as placeholders (or disappear when placeholders are
- * hidden). Ends with a way back to the origin.
+ * "Building what comes next." Channels (with recognisable marks) come from
+ * data/socials.ts; any slot still marked as a placeholder renders as one.
+ * Ends with a way back to the origin.
  */
 export function Connection() {
   const visible = channels.filter((slot) => SHOW_PLACEHOLDERS || !isPlaceholder(slot.channel));
@@ -40,7 +41,7 @@ export function Connection() {
       </Reveal>
 
       <Reveal as="ul" variant="stagger" className="mt-16 border-b border-line md:mt-24">
-        {visible.map(({ label, channel, primary }) => (
+        {visible.map(({ label, channel, primary, icon }) => (
           <li key={label} className="border-t border-line">
             {isPlaceholder(channel) ? (
               <div className="grid gap-2 py-6 md:grid-cols-12 md:items-center md:py-7">
@@ -55,7 +56,10 @@ export function Connection() {
                 {...(channel.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
                 className="group grid gap-1 py-6 md:grid-cols-12 md:items-baseline md:py-7"
               >
-                <span className="label md:col-span-3">{label}</span>
+                <span className="label flex items-center gap-3 md:col-span-3">
+                  <ChannelIcon name={icon} className="text-text transition-colors group-hover:text-accent-soft" />
+                  {label}
+                </span>
                 <span
                   className={`font-display [overflow-wrap:anywhere] transition-[color,transform] duration-500 ease-out-expo group-hover:translate-x-2 group-hover:text-accent-soft group-focus-visible:text-accent-soft md:col-span-8 ${primary ? "text-[clamp(1.5rem,5.6vw,5rem)] leading-tight tracking-[-0.03em]" : "text-title"}`}
                 >

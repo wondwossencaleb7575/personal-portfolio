@@ -29,11 +29,14 @@ export function Milestone({ milestone, index }: MilestoneProps) {
         aria-hidden
         className="absolute top-2 left-[0.3125rem] size-2.75 -translate-x-1/2 rounded-full border border-accent-soft bg-bg transition-colors duration-500 group-data-[active=true]:bg-accent-soft md:left-[0.8125rem]"
       />
-      <div data-journey-part className="flex items-baseline gap-4">
+      <div data-journey-part className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <span className="font-display text-[clamp(3rem,9vw,4.5rem)] leading-none font-medium tracking-[-0.05em] text-accent-soft lg:hidden">
           {number}
         </span>
         <Editable value={milestone.period}>{(period) => <span className="label text-accent-soft">{period}</span>}</Editable>
+        {milestone.exactDate && (
+          <Editable value={milestone.exactDate}>{(date) => <span className="label">{date}</span>}</Editable>
+        )}
       </div>
       <h3 data-journey-part className="text-headline">
         {milestone.title}

@@ -1,9 +1,10 @@
 /**
  * Chapter 06 — The Vision: Eagle Labs.
- * Statement and principles come from the published Eagle Labs site; the
- * three directions come from the Phase 3 brief. No size, revenue,
- * customers, staff or partnerships are stated — none were provided.
- * `work` connects each direction to Caleb's own projects (./projects slugs).
+ * Statement and principles: the published Eagle Labs site. Directions and
+ * the long-term ambition: Caleb's content brief — presented as a goal, never
+ * as a position already reached. No size, revenue, customers, staff or
+ * partnerships are stated. `work` links Caleb's projects (./projects slugs);
+ * `activities` lists verified work that is not a software product.
  */
 export const eagleLabs = {
   name: "Eagle Labs",
@@ -11,7 +12,10 @@ export const eagleLabs = {
   signature: "Ideas → Code → Impact.",
   statement:
     "Eagle Labs builds useful digital products and solves practical problems with technology — for schools, small businesses and organizations.",
-  ambition: "The long-term aim: a technology company working across education, software and artificial intelligence.",
+  ambition: {
+    label: "The long-term goal",
+    text: "To build Eagle Labs into one of the biggest technology companies in Ethiopia — across education, software and artificial intelligence.",
+  },
   directions: [
     {
       id: "education",
@@ -19,13 +23,15 @@ export const eagleLabs = {
       name: "Education",
       line: "Teaching people to build — and building the tools they learn with.",
       work: ["academy", "beginner-python"],
+      activities: ["Teaching classes through Eagle Labs Academy"],
     },
     {
       id: "software",
       index: "02",
-      name: "Software",
+      name: "Software development",
       line: "Useful products for real institutions and businesses.",
       work: ["exam-portal", "hums-website", "bethel-bot"],
+      activities: [],
     },
     {
       id: "ai",
@@ -33,6 +39,10 @@ export const eagleLabs = {
       name: "Artificial intelligence",
       line: "Practical intelligence inside everyday tools.",
       work: [],
+      activities: [
+        "Teaching AI-related classes at Eagle Labs Academy, using Claude as a teaching tool",
+        "Currently learning AI engineering and prompt engineering",
+      ],
     },
   ],
 } as const;

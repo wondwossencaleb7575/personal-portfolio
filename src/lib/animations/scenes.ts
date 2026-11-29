@@ -113,15 +113,30 @@ const journey: MotionSetup = ({ root, conditions }) => {
     }
   };
 
-  steps.forEach((step, i) => {
-    ScrollTrigger.create({
-      trigger: step,
-      start: "top 55%",
-      end: "bottom 55%",
-      onToggle: (self) => self.isActive && activate(i),
+  // One tracker for the whole list: the current step is the last one whose
+  // top has crossed the reading line. Position-based, so a long jump (menu,
+  // deep link) can never leave the marker stale, unlike per-step toggles.
+  const list = root.querySelector<HTMLElement>('[data-journey="list"]');
+  const sync = () => {
+    const line = window.innerHeight * 0.55;
+    let index = 0;
+    steps.forEach((step, i) => {
+      if (step.getBoundingClientRect().top <= line) index = i;
     });
-  });
-  activate(0);
+    activate(index);
+  };
+  if (list) {
+    ScrollTrigger.create({
+      trigger: list,
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate: sync,
+      onRefresh: sync,
+      onLeave: () => activate(steps.length - 1),
+      onLeaveBack: () => activate(0),
+    });
+  }
+  sync();
 
   if (!conditions.motion) return () => steps.forEach((step) => delete step.dataset.active);
 

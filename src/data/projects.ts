@@ -7,8 +7,8 @@
  * - Technologies and features: each project's own repository README /
  *   package.json (Exam-portal, eagle-labs-academy).
  * - "Developed for HUMS": stated by Caleb in the Phase 3 brief.
+ * - Repository links: confirmed public by Caleb (content brief).
  * No statistics, clients, testimonials, outcomes or URLs are invented.
- * `links` stays empty until Caleb confirms what may be public.
  */
 import { placeholder, type Editable } from "./site";
 
@@ -67,7 +67,7 @@ export const projects: readonly Project[] = [
     stack: ["Node.js", "Express", "PostgreSQL (Supabase)", "KaTeX"],
     skills: ["fullstack", "javascript"],
     images: [{ src: "/work/exam-portal/1.webp", width: 1100, height: 534, alt: "Sign-in page of the Math Exam Portal" }],
-    links: [],
+    links: [{ label: "Source on GitHub", href: "https://github.com/wondwossencaleb7575/Exam-portal" }],
     tone: "blue",
   },
   {
@@ -77,7 +77,7 @@ export const projects: readonly Project[] = [
     status: "In development",
     summary:
       "The platform for the Eagle Labs Academy vision: a public course catalogue and enrolment, plus a learning area with lessons, progress, assignments and certificates.",
-    context: "The education direction of Eagle Labs.",
+    context: "The education direction of Eagle Labs. Not live yet — screenshots will follow once it launches.",
     features: [
       "Database-driven course catalogue and enrolment applications",
       "Student, instructor and administration areas",
@@ -88,8 +88,8 @@ export const projects: readonly Project[] = [
     ],
     stack: ["Node.js", "Express", "EJS", "PostgreSQL (Supabase)"],
     skills: ["fullstack", "javascript", "python", "teaching"],
-    images: [placeholder("Screenshots of the Academy (course catalogue, lesson page) once it is live")],
-    links: [],
+    images: [placeholder("Academy screenshots — supplied once the platform is live")],
+    links: [{ label: "Source on GitHub", href: "https://github.com/wondwossencaleb7575/eagle-labs-academy" }],
     tone: "ice",
   },
   {

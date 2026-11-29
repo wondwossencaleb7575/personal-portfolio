@@ -55,7 +55,17 @@ const common = async (page) =>
     const info = await common(page);
     check("desktop: all 8 chapters have their heading", info.headings);
     check("desktop: 3 pins (hero, identity, work), one Lenis", info.pins === 3 && info.lenisRoots === 1, JSON.stringify(info));
-    check("desktop: editable placeholders are marked", info.placeholders >= 8, `count=${info.placeholders}`);
+    const hints = await page.evaluate(() => [...document.querySelectorAll("[data-placeholder]")].map((p) => p.textContent));
+    check(
+      "desktop: only the 3 open items remain placeholders (Grade 9 year, Academy screenshots, philosophy)",
+      info.placeholders === 3 && hints.some((h) => /Grade 9/.test(h)) && hints.some((h) => /Academy screenshots/.test(h)) && hints.some((h) => /philosophy/.test(h)),
+      JSON.stringify(hints),
+    );
+    const portrait = await page.evaluate(() => {
+      const img = document.querySelector('[data-identity="portrait"] img');
+      return img ? { alt: img.alt, src: img.currentSrc.includes("caleb-wondwossen") } : null;
+    });
+    check("identity: Caleb's supplied portrait is used", portrait && portrait.src && /Caleb Wondwossen/.test(portrait.alt), JSON.stringify(portrait));
     check("desktop: no horizontal overflow", info.overflow <= 0);
 
     // Hero → Identity hand-off: the 3D backdrop recedes as Identity rises.
@@ -80,8 +90,14 @@ const common = async (page) =>
       title: document.querySelector('[data-journey="title"]').textContent,
       sticky: Math.round(document.querySelector('[data-journey="count"]').getBoundingClientRect().top),
     }));
-    check("journey: sticky counter follows the milestones", journey.count === "04" && journey.sticky > 0 && journey.sticky < vh, JSON.stringify(journey));
+    check("journey: sticky counter follows the milestones", journey.count === "04" && journey.title === "Eagle Labs Academy" && journey.sticky > 0 && journey.sticky < vh, JSON.stringify(journey));
     await page.screenshot({ path: `${out}/p3-journey.png` });
+    // A long jump straight into the last milestone (no intermediate frames) still updates the marker.
+    await scrollTo(page, 0, 800);
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(steps[3] - vh * 0.3));
+    await wait(1200);
+    const jumped = await page.evaluate(() => document.querySelector('[data-journey="count"]').textContent);
+    check("journey: marker correct after a long jump", jumped === "04", `count=${jumped}`);
 
     // Work: counter, image reveal, real screenshots load.
     const work = await page.evaluate(() => {
@@ -116,6 +132,8 @@ const common = async (page) =>
     });
     await page.screenshot({ path: `${out}/p3-dialog.png` });
     check("details: dialog opens with focus inside, page scroll paused", dialog.open && dialog.focusInside && dialog.lenisStopped, JSON.stringify(dialog));
+    const repo = await page.evaluate(() => document.querySelector("#project-exam-portal dialog a[href*='github.com']")?.getAttribute("href"));
+    check("details: public repository linked", repo === "https://github.com/wondwossencaleb7575/Exam-portal", repo);
     await page.keyboard.press("Escape");
     await wait(600);
     const closed = await page.evaluate(() => ({
@@ -126,7 +144,7 @@ const common = async (page) =>
     check("details: Escape closes, focus returns, scrolling resumes", !closed.open && closed.focusOnTrigger && !closed.lenisStopped, JSON.stringify(closed));
 
     // Cross-chapter links into the horizontal track land on the project.
-    await scrollTo(page, steps[5] - vh * 0.3, 1200);
+    await scrollTo(page, steps[3] - vh * 0.3, 1200);
     await page.click("[data-journey='step'] a[href='#project-academy']");
     await wait(3200);
     const landed = await page.evaluate(() => {
@@ -149,11 +167,22 @@ const common = async (page) =>
     check("vision: page deepens to navy mid-chapter", tone > 0.9, `opacity=${tone}`);
 
     // Connection.
-    const connection = await page.evaluate(() => ({
-      email: document.querySelector("#connection a[href^='mailto:']")?.getAttribute("href"),
-      placeholders: [...document.querySelectorAll("#connection [data-placeholder]")].map((p) => p.textContent.replace("Placeholder: ", "").trim()),
-    }));
-    check("connection: verified email + GitHub/LinkedIn placeholders", !!connection.email && connection.placeholders.length === 2, JSON.stringify(connection));
+    const connection = await page.evaluate(() =>
+      [...document.querySelectorAll("#connection a[href]")].map((a) => ({ href: a.getAttribute("href"), icon: !!a.querySelector("svg") })),
+    );
+    const expected = [
+      "mailto:eaglelabs7575@gmail.com",
+      "https://github.com/wondwossencaleb7575",
+      "https://www.linkedin.com/in/caleb-wondwossen-a41515443/",
+      "https://t.me/yahweh_calu",
+      "https://www.instagram.com/yahweh_calu",
+      "https://www.tiktok.com/@yahweh_calu",
+    ];
+    check(
+      "connection: all six confirmed channels, each with its icon",
+      expected.every((href) => connection.some((c) => c.href === href && c.icon)),
+      JSON.stringify(connection.map((c) => c.href)),
+    );
     await scrollTo(page, 1e7, 1200);
     await page.click("#connection a[href='#arrival']");
     await wait(3500);

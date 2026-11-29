@@ -204,3 +204,40 @@ Before Phase 4:
 
 The architecture is ready for case-study routes: projects are typed data with slugs, the details dialog is the natural
 "preview" for a full page, and `loading.tsx`, Partial Prefetching and `next/image` are already in place.
+
+---
+
+## Content update: Caleb's content brief
+
+Applied after Phase 3, from Caleb's content brief and supplied portrait.
+
+| Area | Change |
+| --- | --- |
+| Portrait | Caleb's supplied photo, cropped 4:5 around the face, re-encoded to WebP (1200×1500, 99 KB) with all metadata stripped. Not retouched, not generated. `public/identity/caleb-wondwossen.webp` |
+| Identity | Caleb's own introduction, verbatim and in first person, signed "— Caleb Wondwossen", replacing the third-person intro and the story placeholder |
+| Journey | Exactly four milestones in chronological order: The Beginning (Grade 9; exact year marked to confirm) · First Projects (September 2025) · Eagle Labs (May 2026) · Eagle Labs Academy (August 2026). No days or extra achievements |
+| Work | Public repository links in the details views: Exam Portal → `github.com/wondwossencaleb7575/Exam-portal`, Academy → `github.com/wondwossencaleb7575/eagle-labs-academy`. The Academy keeps a marked screenshot placeholder and is described as not live yet |
+| Arsenal | "Learning now: AI Engineering, Prompt Engineering", labelled *in progress — not qualifications*. The AI row of the matrix says "Applied in teaching at Eagle Labs Academy — no standalone AI project yet" |
+| Vision | The long-term goal, "to build Eagle Labs into one of the biggest technology companies in Ethiopia", is labelled as an ambition, not a claim. "Software development" is the second direction. The AI direction lists teaching AI-related classes (with Claude as a teaching tool, described as a tool, not a product) and current learning. BUILD. SOLVE. LAUNCH. is set in capitals |
+| Beyond | "Off screen: Guitar · Keyboard". The personal philosophy stays a placeholder, to be added later |
+| Connection | All six channels are real, each with a recognisable mark: email (preferred), GitHub, LinkedIn, Telegram, Instagram, TikTok. Marks are from Simple Icons (CC0); LinkedIn is a plain "in" monogram because its logo isn't in that set |
+| Fix | The Journey marker is now position-based, so jumping straight past milestones (menu, deep link) can't leave it on the wrong number |
+
+**Link checks.**
+
+- The two repositories were confirmed public with `git ls-remote`. A scan of their current files found only
+  `.env.example` templates and deliberately fake test values; git history was not scanned.
+- GitHub, LinkedIn, Telegram, Instagram and TikTok pages **could not be loaded from this cloud environment** (the
+  network policy blocks them). Their URLs are exactly as supplied and asserted by the tests, but they still need one
+  click-through on a normal connection.
+
+**Still open:**
+
+- the exact year for Grade 9;
+- Academy screenshots once it's live;
+- Caleb's personal philosophy;
+- live links for the HUMS website, the Bethel bot and Beginner Python, if any.
+
+**Tests after the update:** `tsc` and `eslint` pass, the build passes. Phase 3 suite **29/29** (new checks: portrait,
+repo link, the six channels with icons, and the marker after a long jump), Phase 1 **38/38**. The Phase 2 suite ran
+**30/30** on this content, before the Journey-marker fix (which doesn't touch the hero).

@@ -6,13 +6,14 @@
  * and the Arsenal draws that evidence as a matrix. A capability with no
  * project yet says so instead of pretending.
  */
-import { placeholder, type Editable } from "./site";
 
 export interface Skill {
   id: string;
   name: string;
   /** What it means in practice, in one line. */
   note: string;
+  /** Shown instead of project marks when no listed project uses the skill yet. */
+  evidence?: string;
 }
 
 export interface SkillGroup {
@@ -39,7 +40,12 @@ export const skillGroups: readonly SkillGroup[] = [
     verb: "Solve",
     title: "AI & automation",
     skills: [
-      { id: "ai", name: "AI integration", note: "Bringing AI models into practical, everyday tools." },
+      {
+        id: "ai",
+        name: "AI integration",
+        note: "Bringing AI into practical work — today in the classroom, with Claude as a teaching tool.",
+        evidence: "Applied in teaching at Eagle Labs Academy — no standalone AI project yet",
+      },
       { id: "automation", name: "Automation", note: "Scripts and bots that take over repetitive work." },
     ],
   },
@@ -62,5 +68,5 @@ export const skillGroups: readonly SkillGroup[] = [
 
 export const allSkills = skillGroups.flatMap((group) => group.skills);
 
-/** Shown at the end of the chapter. */
-export const learningNow: Editable<string> = placeholder("What Caleb is learning right now");
+/** Current learning interests (content brief) — in progress, not qualifications. */
+export const learningNow = ["AI Engineering", "Prompt Engineering"] as const;

@@ -1,4 +1,3 @@
-import { Editable } from "@/components/content/Editable";
 import { ChapterHeading } from "@/components/layout/ChapterHeading";
 import { ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { Reveal } from "@/components/motion/Reveal";
@@ -47,9 +46,19 @@ export function Arsenal() {
         <SkillMatrix groups={skillGroups} projects={projects} />
       </Reveal>
 
-      <Reveal className="mt-16 flex flex-col gap-3 border-t border-line pt-6 md:flex-row md:items-baseline md:gap-10">
-        <p className="label shrink-0">Learning now</p>
-        <Editable value={learningNow}>{(text) => <p className="text-lead text-text">{text}</p>}</Editable>
+      <Reveal className="mt-16 grid gap-4 border-t border-line pt-6 md:grid-cols-12 md:items-baseline">
+        <div className="md:col-span-3">
+          <p className="label">Learning now</p>
+          <p className="mt-1 text-sm text-muted">In progress — not qualifications.</p>
+        </div>
+        <ul className="flex flex-wrap gap-x-10 gap-y-3 md:col-span-9">
+          {learningNow.map((topic) => (
+            <li key={topic} className="flex items-baseline gap-3 font-display text-title text-text">
+              <span aria-hidden className="inline-block size-2 rounded-full border border-accent-soft" />
+              {topic}
+            </li>
+          ))}
+        </ul>
       </Reveal>
     </ChapterWrapper>
   );
