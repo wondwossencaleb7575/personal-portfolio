@@ -24,12 +24,11 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
         id={`project-${project.slug}`}
         tabIndex={-1}
         aria-labelledby={`project-${project.slug}-title`}
-        className="flex h-full flex-col border border-line bg-bg transition-colors duration-500 hover:border-line-strong lg:transition-opacity lg:group-data-[current=false]/project:opacity-55"
+        className="flex h-full flex-col border border-line bg-bg transition-colors duration-500 hover:border-line-strong lg:transition-[opacity,transform,border-color] lg:duration-700 lg:ease-out-expo lg:group-data-[current=false]/project:scale-[0.97] lg:group-data-[current=false]/project:opacity-55"
       >
         <ProjectMedia
           project={project}
           index={index}
-          priority={false}
           sizes="(min-width: 1024px) 60vw, (min-width: 768px) 45vw, 92vw"
           className="aspect-16/10 border-b border-line group-data-[mode=horizontal]:aspect-auto group-data-[mode=horizontal]:h-[38svh]"
         />
@@ -60,7 +59,7 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
               ))}
             </ul>
             <div className="mt-auto">
-              <ProjectDetails title={project.title}>
+              <ProjectDetails slug={project.slug} title={project.title}>
                 <ProjectDetailsContent project={project} />
               </ProjectDetails>
             </div>

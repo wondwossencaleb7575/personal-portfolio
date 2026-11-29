@@ -3,14 +3,15 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import type { DirectionalLight, PointLight, SpotLight } from "three";
-import { heroState } from "@/lib/three/heroState";
+import { heroPointer, heroState } from "@/lib/three/heroState";
 import { createStudioEnvironment, PALETTE } from "@/lib/three/materials";
 
 /**
  * Lighting design
  * - Studio environment map (baked once): gives metal and glass their
  *   reflections; its strength fades up with the Stage 01 reveal.
- * - Key: cool white from top-left — defines the silhouette.
+ * - Key: cool white from top-left — defines the silhouette; it sweeps
+ *   slightly with a fine pointer so highlights travel across the facets.
  * - Rim: electric blue from behind-right — separates the object from black.
  * - Core: a blue point light at the centre — when the iris opens, the blades
  *   are lit from inside (the "lighting evolves" beat).
@@ -22,6 +23,7 @@ export function HeroLighting({ onEnvironmentReady }: { onEnvironmentReady: () =>
   const rim = useRef<SpotLight>(null);
   const core = useRef<PointLight>(null);
   const reveal = useRef(0);
+  const sweep = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const { gl, scene } = get();
@@ -44,7 +46,15 @@ export function HeroLighting({ onEnvironmentReady }: { onEnvironmentReady: () =>
     const late = Math.max(0, (r - 0.35) / 0.65);
     scene.environmentIntensity = early * (0.55 + 0.45 * s.key);
     if (rim.current) rim.current.intensity = early * s.rim * 60;
-    if (key.current) key.current.intensity = late * s.key * 2.2;
+    if (key.current) {
+      key.current.intensity = late * s.key * 2.2;
+      // The key light sweeps a little with the pointer, so highlights slide
+      // across the facets — a lighting response, not a camera move.
+      const k = 1 - Math.exp(-2 * Math.min(delta, 0.05));
+      sweep.current.x += ((heroPointer.active ? heroPointer.x : 0) - sweep.current.x) * k;
+      sweep.current.y += ((heroPointer.active ? heroPointer.y : 0) - sweep.current.y) * k;
+      key.current.position.set(-4 + sweep.current.x * 2.5, 5 + sweep.current.y * 1.5, 4);
+    }
     if (core.current) core.current.intensity = r * (2 + s.glow * 14) * (0.4 + s.open);
   });
 

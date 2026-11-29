@@ -6,7 +6,18 @@ import { prefersReducedMotion } from "@/lib/animations/media";
 import { DURATION, EASE } from "@/lib/animations/tokens";
 import { getLenis } from "@/lib/scroll/lenis";
 
+/** Openers by project slug, so other controls (e.g. the cover) can open a project's details. */
+const openers = new Map<string, () => void>();
+
+export function openProjectDetails(slug: string): boolean {
+  const open = openers.get(slug);
+  open?.();
+  return Boolean(open);
+}
+
 interface ProjectDetailsProps {
+  /** Project slug — lets other controls open this dialog. */
+  slug: string;
   /** Project title — names the dialog and the trigger. */
   title: string;
   /** Server-rendered detail content. */
@@ -19,11 +30,23 @@ interface ProjectDetailsProps {
  * pauses while it is open so its own content scrolls; it slides in from the
  * right on open (fades under reduced motion).
  */
-export function ProjectDetails({ title, children }: ProjectDetailsProps) {
+export function ProjectDetails({ slug, title, children }: ProjectDetailsProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const titleId = useId();
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    openers.set(slug, () => {
+      // Return focus to whichever control opened it (the cover or the button).
+      returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setOpen(true);
+    });
+    return () => {
+      openers.delete(slug);
+    };
+  }, [slug]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -48,7 +71,9 @@ export function ProjectDetails({ title, children }: ProjectDetailsProps) {
     const onClose = () => {
       setOpen(false);
       getLenis()?.start();
-      triggerRef.current?.focus({ preventScroll: true });
+      // preventScroll keeps the visitor exactly where they were.
+      (returnFocusRef.current ?? triggerRef.current)?.focus({ preventScroll: true });
+      returnFocusRef.current = null;
     };
     dialog.addEventListener("close", onClose);
     return () => {
@@ -66,8 +91,12 @@ export function ProjectDetails({ title, children }: ProjectDetailsProps) {
         ref={triggerRef}
         type="button"
         aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="group/details label inline-flex items-center gap-3 rounded-full border border-line-strong px-5 py-3 text-text transition-colors duration-300 hover:border-accent-soft hover:text-accent-soft"
+        onClick={() => {
+          returnFocusRef.current = triggerRef.current;
+          setOpen(true);
+        }}
+        data-cursor="Open"
+        className="press group/details label inline-flex items-center gap-3 rounded-full border border-line-strong px-5 py-3 text-text transition-colors duration-300 hover:border-accent-soft hover:text-accent-soft"
       >
         View details<span className="sr-only"> of {title}</span>
         <span aria-hidden className="transition-transform duration-500 ease-out-expo group-hover/details:translate-x-1">
@@ -93,9 +122,9 @@ export function ProjectDetails({ title, children }: ProjectDetailsProps) {
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="label shrink-0 rounded-full border border-line-strong px-4 py-2 text-text transition-colors hover:border-accent-soft"
+              className="press label shrink-0 rounded-full border border-line-strong px-4 py-2 text-text transition-colors hover:border-accent-soft"
             >
-              Close
+              Close<span className="sr-only"> {title} details</span>
             </button>
           </div>
           <div className="gutter flex-1 py-10">{open && children}</div>

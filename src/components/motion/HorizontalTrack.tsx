@@ -150,8 +150,12 @@ export function HorizontalTrack({ intro, label, children }: HorizontalTrackProps
     });
 
     const onFocusIn = (event: FocusEvent) => {
-      const item = (event.target as Element).closest<HTMLElement>("[data-track-item]");
+      const target = event.target as HTMLElement;
+      const item = target.closest<HTMLElement>("[data-track-item]");
       if (!item) return;
+      // Already fully in view (e.g. focus returning from a project dialog): don't move.
+      const r = target.getBoundingClientRect();
+      if (r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight) return;
       // The browser may try to scroll the clipped container itself; undo that.
       root.scrollLeft = 0;
       const y = positionOf(item);

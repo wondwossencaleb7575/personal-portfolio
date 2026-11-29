@@ -2,8 +2,12 @@ import { isPlaceholder } from "@/data/site";
 import { PlaceholderChip } from "@/components/content/Editable";
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { ChannelIcon } from "@/components/content/ChannelIcon";
+import Image from "next/image";
 import { Reveal } from "@/components/motion/Reveal";
+import { SplitReveal } from "@/components/motion/SplitReveal";
 import { chapterHeadingId } from "@/data/navigation";
+import { CopyEmail } from "./CopyEmail";
+import { ReturnToOrigin } from "./ReturnToOrigin";
 import { channels, closing } from "@/data/socials";
 import { SHOW_PLACEHOLDERS } from "@/data/site";
 
@@ -22,18 +26,23 @@ export function Connection() {
         aria-hidden
         className="pointer-events-none absolute right-[-20%] bottom-[-30%] -z-10 aspect-square w-[min(110vw,64rem)] rounded-full bg-[radial-gradient(circle,var(--color-glow-faint),transparent_65%)]"
       />
+      {/* Closing visual: the opening object returns, faint, behind the last line — a bookend. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-0 right-0 -z-10 h-svh w-full opacity-25 [mask-image:radial-gradient(60%_60%_at_70%_40%,black,transparent)] md:w-[70%] md:opacity-35"
+      >
+        <Image src="/hero/origin-desktop.webp" alt="" fill sizes="(min-width: 768px) 70vw, 100vw" className="object-cover object-[60%_40%]" />
+      </div>
       <ChapterLabel id="connection" />
 
       <Reveal variant="lines" as="div" className="mt-10">
-        <h2 id={chapterHeadingId("connection")} className="text-mega uppercase">
+        <SplitReveal as="h2" mode="chars" id={chapterHeadingId("connection")} className="text-mega uppercase">
           {closing.headline.map((line, i) => (
-            <span key={line} className="line-mask">
-              <span data-line className={`block ${i === 1 ? "text-accent" : ""}`}>
-                {line}
-              </span>
+            <span key={line} className={`block ${i === 1 ? "text-accent" : ""}`}>
+              {line}
             </span>
           ))}
-        </h2>
+        </SplitReveal>
         <div data-rule className="mt-10 h-px w-full bg-line-strong" />
         <p data-fade className="mt-8 max-w-xl text-lead text-muted">
           {closing.line}
@@ -53,15 +62,19 @@ export function Connection() {
             ) : (
               <a
                 href={channel.href}
+                data-cursor={channel.href.startsWith("mailto:") ? "Write" : "Open"}
                 {...(channel.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
                 className="group grid gap-1 py-6 md:grid-cols-12 md:items-baseline md:py-7"
               >
                 <span className="label flex items-center gap-3 md:col-span-3">
-                  <ChannelIcon name={icon} className="text-text transition-colors group-hover:text-accent-soft" />
+                  <ChannelIcon
+                    name={icon}
+                    className="text-text transition-[color,transform] duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:text-accent-soft group-focus-visible:text-accent-soft"
+                  />
                   {label}
                 </span>
                 <span
-                  className={`font-display [overflow-wrap:anywhere] transition-[color,transform] duration-500 ease-out-expo group-hover:translate-x-2 group-hover:text-accent-soft group-focus-visible:text-accent-soft md:col-span-8 ${primary ? "text-[clamp(1.5rem,5.6vw,5rem)] leading-tight tracking-[-0.03em]" : "text-title"}`}
+                  className={`font-display [overflow-wrap:anywhere] transition-[color,transform] duration-500 ease-out-expo group-hover:translate-x-2 group-hover:text-accent-soft group-focus-visible:text-accent-soft md:col-span-8 ${primary ? "text-[clamp(1.4rem,4.2vw,3.75rem)] leading-tight tracking-[-0.03em]" : "text-title"}`}
                 >
                   {channel.value}
                 </span>
@@ -71,17 +84,17 @@ export function Connection() {
                 {channel.href.startsWith("http") && <span className="sr-only"> (opens in a new tab)</span>}
               </a>
             )}
+            {!isPlaceholder(channel) && channel.href.startsWith("mailto:") && (
+              <div className="-mt-2 pb-6 md:ml-[25%] md:pb-7">
+                <CopyEmail email={channel.value} />
+              </div>
+            )}
           </li>
         ))}
       </Reveal>
 
       <div className="mt-20 flex justify-center md:mt-28">
-        <a href="#arrival" className="group flex flex-col items-center gap-4 text-center" aria-label="Back to the top: return to the origin">
-          <span aria-hidden className="relative flex size-16 items-center justify-center rounded-full border border-line-strong transition-colors duration-500 group-hover:border-accent-soft">
-            <span className="transition-transform duration-500 ease-out-expo group-hover:-translate-y-1">↑</span>
-          </span>
-          <span className="label transition-colors group-hover:text-text">Return to the origin</span>
-        </a>
+        <ReturnToOrigin />
       </div>
     </ChapterWrapper>
   );

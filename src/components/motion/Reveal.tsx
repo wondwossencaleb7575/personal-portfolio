@@ -32,11 +32,14 @@ export function Reveal({ as: Tag = "div", variant = "up", delay = 0, className, 
     ({ root, conditions }: MotionContext) => {
       if (!conditions.motion) return;
       if (variant === "lines") {
-        gsap
-          .timeline({ delay, scrollTrigger: { trigger: root, start: "top 82%", once: true } })
-          .from(root.querySelectorAll("[data-line]"), { yPercent: 112, duration: DURATION.cinematic, stagger: STAGGER.lines })
-          .from(root.querySelectorAll("[data-rule]"), { scaleX: 0, transformOrigin: "0% 50%", duration: DURATION.slow }, 0.1)
-          .from(root.querySelectorAll("[data-fade]"), { autoAlpha: 0, y: 16, duration: DURATION.slow, stagger: STAGGER.items }, 0.35);
+        const lines = root.querySelectorAll("[data-line]");
+        const rules = root.querySelectorAll("[data-rule]");
+        const fades = root.querySelectorAll("[data-fade]");
+        const tl = gsap.timeline({ delay, scrollTrigger: { trigger: root, start: "top 82%", once: true } });
+        // Only animate what this heading actually has (no empty-target tweens).
+        if (lines.length) tl.from(lines, { yPercent: 112, duration: DURATION.cinematic, stagger: STAGGER.lines }, 0);
+        if (rules.length) tl.from(rules, { scaleX: 0, transformOrigin: "0% 50%", duration: DURATION.slow }, 0.1);
+        if (fades.length) tl.from(fades, { autoAlpha: 0, y: 16, duration: DURATION.slow, stagger: STAGGER.items }, 0.35);
         return;
       }
       const targets = variant === "stagger" ? root.children : root;

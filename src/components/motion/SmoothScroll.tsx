@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { gsap, refreshScroll, ScrollTrigger } from "@/lib/animations/gsap";
 import { MQ } from "@/lib/animations/media";
 import { getLenis, setLenis } from "@/lib/scroll/lenis";
+import { takeOverScrollRestoration } from "@/lib/scroll/restoration";
 import { updateScrollState } from "@/lib/scroll/scrollState";
 import { scrollToTarget } from "@/lib/scroll/scrollTo";
 
@@ -19,6 +20,8 @@ import { scrollToTarget } from "@/lib/scroll/scrollTo";
  *    work with smooth scrolling, pinned spacing and focus management.
  * 5. Falls back to native scrolling when reduced motion is preferred, and
  *    switches live if that preference changes.
+ * 6. Takes over scroll restoration (lib/scroll/restoration.ts) so a reload
+ *    returns to the same place even with pinned sections.
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -72,10 +75,18 @@ export function SmoothScroll() {
         }),
     });
 
+    // Lenis caches the scrollable height; re-measure whenever ScrollTrigger
+    // re-lays out (pins add spacing), so programmatic jumps are never clamped
+    // to a stale limit.
+    const resizeLenis = () => getLenis()?.resize();
+    ScrollTrigger.addEventListener("refresh", resizeLenis);
+
     // Layout settles once web fonts and late assets arrive.
     let cancelled = false;
     document.fonts?.ready.then(() => !cancelled && refreshScroll());
     window.addEventListener("load", refreshScroll);
+
+    const releaseRestoration = takeOverScrollRestoration();
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return;
@@ -90,6 +101,8 @@ export function SmoothScroll() {
 
     return () => {
       cancelled = true;
+      releaseRestoration();
+      ScrollTrigger.removeEventListener("refresh", resizeLenis);
       document.removeEventListener("click", onClick);
       window.removeEventListener("load", refreshScroll);
       reduceQuery.removeEventListener("change", onPreferenceChange);

@@ -4,9 +4,10 @@ A cinematic, scroll-driven personal portfolio for Caleb Wondwossen: developer, f
 **Build. Solve. Launch.**
 
 Phase 1 laid the foundation (design system, scrolling and animation architecture), Phase 2 built the cinematic 3D
-hero "The Origin", and Phase 3 completed the eight-chapter story. Reports:
-[`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md), [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md),
-[`docs/PHASE3_REPORT.md`](docs/PHASE3_REPORT.md).
+hero "The Origin", Phase 3 completed the eight-chapter story, and Phase 4 added the interaction layer (cinematic
+menu cuts, chapter rail, companion cursor, interactive project previews, selective SplitText, copy-email, scroll
+restoration). Reports: [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md), [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md),
+[`docs/PHASE3_REPORT.md`](docs/PHASE3_REPORT.md), [`docs/PHASE4_REPORT.md`](docs/PHASE4_REPORT.md).
 
 ## Stack
 
@@ -38,7 +39,8 @@ Open http://localhost:3000.
 The browser checks use Playwright, which is not a project dependency. Install it once with
 `npm i -D playwright && npx playwright install chromium`, then start the app (`npm run build && npm start`) and run
 `npm run test:e2e`. `tests/phase2.e2e.mjs` checks the 3D hero (stages, GPU memory, fallbacks),
-`tests/phase3.e2e.mjs` checks every chapter (dialogs, deep links, layouts per device), and
+`tests/phase3.e2e.mjs` checks every chapter (dialogs, deep links, layouts per device), `tests/phase4.e2e.mjs`
+checks the interaction layer (cursor, menu, rail, previews, copy, restoration, touch, reduced motion), and
 `tests/lifecycle.e2e.mjs` runs against `npm run dev` and checks StrictMode cleanup.
 
 Add `?debug3d` to the URL to expose the renderer and hero state on `window`. Add `?quality=high|medium|low` to force a

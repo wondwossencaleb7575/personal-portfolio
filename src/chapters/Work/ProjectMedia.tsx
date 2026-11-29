@@ -1,8 +1,9 @@
-import Image from "next/image";
 import { PlaceholderChip } from "@/components/content/Editable";
 import type { Project, ProjectImage } from "@/data/projects";
 import { isPlaceholder } from "@/data/site";
 import { cn } from "@/lib/utils/cn";
+import { ProjectCoverButton } from "./ProjectCoverButton";
+import { ProjectPreview } from "./ProjectPreview";
 
 const TONE = {
   blue: "from-accent/35 via-surface-raised to-bg",
@@ -16,7 +17,6 @@ interface ProjectMediaProps {
   /** Responsive sizes hint for next/image. */
   sizes: string;
   className?: string;
-  priority?: boolean;
 }
 
 /**
@@ -24,12 +24,13 @@ interface ProjectMediaProps {
  * project's tone; or — when no screenshot exists yet — a clearly marked,
  * replaceable placeholder (never a fabricated interface).
  * `data-track-reveal` lets the showcase wipe it open; the inner layer
- * drifts with `data-track-parallax`.
+ * drifts with `data-track-parallax`. The cover opens the project's details
+ * (ProjectPreview / ProjectCoverButton).
  */
-export function ProjectMedia({ project, index, sizes, className, priority = false }: ProjectMediaProps) {
+export function ProjectMedia({ project, index, sizes, className }: ProjectMediaProps) {
   const cover = project.images[0];
   const number = String(index + 1).padStart(2, "0");
-  const tall = !isPlaceholder(cover) && cover.height > cover.width;
+  const realImages = project.images.filter((image): image is ProjectImage => !isPlaceholder(image));
 
   return (
     <div data-track-reveal className={cn("relative overflow-hidden bg-surface", className)}>
@@ -41,30 +42,13 @@ export function ProjectMedia({ project, index, sizes, className, priority = fals
           <span aria-hidden className="text-outline font-display text-[clamp(5rem,12vw,10rem)] leading-none font-medium tracking-[-0.06em] [-webkit-text-stroke-color:rgb(233_238_247/0.3)]">
             {number}
           </span>
-          <PlaceholderChip hint={cover.hint} className="self-start" />
+          <PlaceholderChip hint={cover.hint} className="relative z-10 self-start" />
+          <ProjectCoverButton slug={project.slug} title={project.title} />
         </div>
       ) : (
-        <Screenshot image={cover} tall={tall} sizes={sizes} priority={priority} />
+        <ProjectPreview slug={project.slug} title={project.title} images={realImages} sizes={sizes} />
       )}
     </div>
   );
 }
 
-function Screenshot({ image, tall, sizes, priority }: { image: ProjectImage; tall: boolean; sizes: string; priority: boolean }) {
-  return (
-    <div className={cn("absolute inset-0 flex items-center justify-center", tall ? "p-[6%]" : "p-[5%] pb-0 items-end")}>
-      <Image
-        src={image.src}
-        alt={image.alt}
-        width={image.width}
-        height={image.height}
-        sizes={sizes}
-        priority={priority}
-        className={cn(
-          "relative shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] ring-1 ring-line-strong transition-transform duration-700 ease-out-expo group-hover/project:scale-[1.025]",
-          tall ? "h-full w-auto rounded-md object-contain" : "w-full rounded-t-md object-cover object-top",
-        )}
-      />
-    </div>
-  );
-}

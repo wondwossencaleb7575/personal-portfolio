@@ -68,6 +68,15 @@ export function Navbar() {
         </span>
       </a>
 
+      {/* Phones: compact position marker beside the toggle. */}
+      <p className="label ml-auto mr-5 flex items-center gap-1.5 tabular-nums md:hidden">
+        <span className="sr-only">Current chapter: {active.title}, </span>
+        <span aria-hidden className="text-accent-soft">
+          {active.index}
+        </span>
+        <span aria-hidden>/ {String(chapterCount).padStart(2, "0")}</span>
+      </p>
+
       <p className="label hidden items-center gap-3 md:flex">
         <span className="sr-only">Current chapter: </span>
         <span className="text-accent-soft tabular-nums">{active.index}</span>
@@ -83,9 +92,19 @@ export function Navbar() {
         aria-expanded={open}
         aria-controls="site-menu"
         onClick={() => setOpen((value) => !value)}
-        className="group relative flex items-center gap-3 py-2"
+        className="press group relative flex min-h-11 items-center gap-3 py-2"
       >
-        <span className="label text-text">{open ? "Close" : "Menu"}</span>
+        {/* Rolling label: "Menu" slides out as "Close" slides in. */}
+        <span className="label relative block h-[1.4em] overflow-hidden text-text">
+          <span
+            aria-hidden
+            className={`block transition-transform duration-500 ease-out-expo ${open ? "-translate-y-1/2" : "translate-y-0"}`}
+          >
+            <span className="block">Menu</span>
+            <span className="block">Close</span>
+          </span>
+          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+        </span>
         <span aria-hidden className="relative block h-3 w-6">
           <span
             className={`absolute left-0 block h-px w-6 bg-text transition-transform duration-500 ease-out-expo ${open ? "top-1.5 rotate-45" : "top-0.5 group-hover:translate-x-1"}`}

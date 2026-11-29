@@ -32,7 +32,8 @@ const FOCUSABLE = "a[href], button:not([disabled])";
 export function MenuOverlay({ open, onClose, toggleRef, activeId, chapters }: MenuOverlayProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const navigatingRef = useRef(false);
+  const navigatingRef = useRef<ChapterId | null>(null);
+  const previewRef = useRef<HTMLSpanElement>(null);
   const wasOpenRef = useRef(false);
 
   const buildTimeline = useCallback(({ root, conditions }: MotionContext) => {
@@ -93,8 +94,16 @@ export function MenuOverlay({ open, onClose, toggleRef, activeId, chapters }: Me
     page?.removeAttribute("inert");
     lenis?.start();
     document.documentElement.style.overflow = "";
-    if (!navigatingRef.current) toggleRef.current?.focus({ preventScroll: true });
-    navigatingRef.current = false;
+    const destination = navigatingRef.current;
+    navigatingRef.current = null;
+    if (destination) {
+      // The page is interactive again: hand focus to the chapter we cut to.
+      const target = document.getElementById(destination);
+      if (target && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target?.focus({ preventScroll: true });
+    } else {
+      toggleRef.current?.focus({ preventScroll: true });
+    }
   }, [open, toggleRef]);
 
   // Escape + focus trap while open.
@@ -139,12 +148,25 @@ export function MenuOverlay({ open, onClose, toggleRef, activeId, chapters }: Me
     [],
   );
 
+  /**
+   * A cinematic cut, not a long scroll: while the curtain still covers the
+   * page, jump straight to the chapter (no scrubbing through every pinned
+   * scene in between), then lift the curtain on the destination.
+   */
   const navigate = (event: MouseEvent<HTMLAnchorElement>, id: ChapterId) => {
     event.preventDefault();
-    navigatingRef.current = true;
+    navigatingRef.current = id;
+    scrollToTarget(id, { immediate: true, updateHash: true });
     onClose();
-    // Wait a frame so the page is no longer inert / locked before moving.
-    requestAnimationFrame(() => scrollToTarget(id, { focus: true, updateHash: true }));
+  };
+
+  /** The large index behind the list mirrors the item under pointer or focus. */
+  const preview = (chapter: Chapter) => {
+    if (previewRef.current) previewRef.current.textContent = chapter.index;
+  };
+  const resetPreview = () => {
+    const current = chapters.find((c) => c.id === activeId);
+    if (current) preview(current);
   };
 
   return (
@@ -162,8 +184,20 @@ export function MenuOverlay({ open, onClose, toggleRef, activeId, chapters }: Me
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_85%_100%,var(--color-glow-faint),transparent_70%)]"
       />
-      <nav aria-label="Chapters" className="gutter relative flex flex-1 flex-col justify-center pt-(--nav-height) pb-10">
-        <ol className="grid gap-1 md:grid-cols-2 md:gap-x-16">
+      <span
+        ref={previewRef}
+        aria-hidden
+        data-menu="meta"
+        className="text-outline pointer-events-none absolute right-(--gutter) bottom-[12vh] hidden font-display text-[clamp(10rem,22vw,22rem)] leading-none font-medium tracking-[-0.06em] lg:block"
+      >
+        {chapters.find((c) => c.id === activeId)?.index}
+      </span>
+      <nav
+        aria-label="Chapters"
+        onPointerLeave={resetPreview}
+        className="gutter relative flex flex-1 flex-col justify-center pt-(--nav-height) pb-10"
+      >
+        <ol className="grid gap-1 md:grid-cols-2 md:gap-x-16 lg:max-w-[72%]">
           {chapters.map((chapter) => {
             const current = chapter.id === activeId;
             return (
@@ -173,7 +207,10 @@ export function MenuOverlay({ open, onClose, toggleRef, activeId, chapters }: Me
                   data-menu="item"
                   aria-current={current ? "location" : undefined}
                   onClick={(event) => navigate(event, chapter.id)}
-                  className="group flex items-baseline gap-4 py-1.5 md:py-2"
+                  onPointerEnter={() => preview(chapter)}
+                  onFocus={() => preview(chapter)}
+                  onBlur={resetPreview}
+                  className="group flex items-baseline gap-4 py-1.5 md:py-2.5"
                 >
                   <span className={cn("label w-6 shrink-0 tabular-nums", current && "text-accent-soft")}>
                     {chapter.index}
@@ -185,6 +222,10 @@ export function MenuOverlay({ open, onClose, toggleRef, activeId, chapters }: Me
                     )}
                   >
                     {chapter.title}
+                    <span className="mt-1 block font-mono text-label tracking-[0.06em] text-muted normal-case transition-colors duration-500 group-hover:text-accent-soft group-focus-visible:text-accent-soft">
+                      {chapter.summary}
+                      {current && <span className="text-accent-soft"> · You are here</span>}
+                    </span>
                   </span>
                 </a>
               </li>

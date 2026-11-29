@@ -116,7 +116,7 @@ const common = async (page) =>
 
     // Project details dialog: open, focus inside, Escape closes, focus returns, scrolling resumes.
     await scrollTo(page, work.top + 10, 1500);
-    const trigger = page.locator("#project-exam-portal button[aria-haspopup='dialog']");
+    const trigger = page.locator("#project-exam-portal button[data-cursor='Open']");
     await trigger.focus();
     await page.keyboard.press("Enter");
     await wait(900);
@@ -213,7 +213,7 @@ const common = async (page) =>
       counter: getComputedStyle(document.querySelector('[data-journey="count"]').closest("[aria-hidden]")).display,
     }));
     check("mobile: matrix becomes a list; sticky counter hidden", lists.table === "none" && lists.list !== "none" && lists.counter === "none", JSON.stringify(lists));
-    const trigger = page.locator("#project-bethel-bot button[aria-haspopup='dialog']");
+    const trigger = page.locator("#project-bethel-bot button[data-cursor='Open']");
     await trigger.scrollIntoViewIfNeeded();
     await wait(800);
     await trigger.tap();

@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { ChapterRail } from "@/components/navigation/ChapterRail";
 import { Navbar } from "@/components/navigation/Navbar";
 import { ScrollProgress } from "@/components/navigation/ScrollProgress";
+import { Cursor } from "@/components/ui/Cursor";
 import { Preloader } from "@/components/ui/Preloader";
+import { AmbientLight } from "./AmbientLight";
 import { chapters } from "@/data/navigation";
 import { profile } from "@/data/profile";
 
@@ -20,8 +23,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </a>
       <SmoothScroll />
       <Preloader />
+      <AmbientLight />
       <ScrollProgress />
       <Navbar />
+      <ChapterRail />
 
       <div id="page">
         <main id="main" tabIndex={-1}>
@@ -60,6 +65,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </div>
 
       <div aria-hidden className="grain" />
+      <Cursor />
     </>
   );
 }

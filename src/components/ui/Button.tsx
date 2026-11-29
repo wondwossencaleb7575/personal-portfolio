@@ -25,7 +25,7 @@ const styles: Record<Variant, string> = {
  */
 export function Button({ variant = "ghost", className, children, ...props }: ButtonProps) {
   const classes = cn(
-    "group inline-flex items-center gap-3 rounded-full px-6 py-3.5 font-mono text-label tracking-[0.08em] uppercase transition-colors duration-300",
+    "press group inline-flex min-h-11 items-center gap-3 rounded-full px-6 py-3.5 font-mono text-label tracking-[0.08em] uppercase transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40",
     styles[variant],
     className,
   );

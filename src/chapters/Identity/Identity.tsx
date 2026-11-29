@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Editable, PlaceholderChip } from "@/components/content/Editable";
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { Reveal } from "@/components/motion/Reveal";
+import { SplitReveal } from "@/components/motion/SplitReveal";
 import { chapterHeadingId } from "@/data/navigation";
 import { identityContent as content } from "@/data/profile";
 
@@ -92,12 +93,12 @@ export function Identity() {
         <Reveal variant="stagger" className="grid gap-6 lg:grid-cols-12">
           <p className="label lg:col-span-8 lg:col-start-2">In his words</p>
           <blockquote className="grid gap-6 lg:col-span-8 lg:col-start-2">
-            <p className="font-display text-[clamp(1.4rem,2.3vw,2.2rem)] leading-snug tracking-[-0.015em] text-text">
+            <SplitReveal as="p" mode="words-scrub" className="font-display text-[clamp(1.4rem,2.3vw,2.2rem)] leading-snug tracking-[-0.015em] text-text">
               <span aria-hidden className="text-accent">
                 &ldquo;
               </span>
               {content.intro[0]}
-            </p>
+            </SplitReveal>
             <p className="text-lead text-muted">
               {content.intro[1]}
               <span aria-hidden className="text-accent">

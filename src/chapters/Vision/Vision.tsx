@@ -1,5 +1,6 @@
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { Reveal } from "@/components/motion/Reveal";
+import { SplitReveal } from "@/components/motion/SplitReveal";
 import { eagleLabs } from "@/data/eagleLabs";
 import { chapterHeadingId } from "@/data/navigation";
 import { getProject } from "@/data/projects";
@@ -26,10 +27,15 @@ export function Vision() {
 
       <header className="grid gap-8 md:grid-cols-12">
         <ChapterLabel id="vision" className="md:col-span-12" />
-        <h2 id={chapterHeadingId("vision")} className="font-display text-[clamp(3.5rem,14vw,15rem)] leading-[0.82] font-medium tracking-[-0.06em] uppercase md:col-span-12">
+        <SplitReveal
+          as="h2"
+          mode="chars"
+          id={chapterHeadingId("vision")}
+          className="font-display text-[clamp(3.5rem,14vw,15rem)] leading-[0.82] font-medium tracking-[-0.06em] uppercase md:col-span-12"
+        >
           <span className="block">Eagle</span>
           <span className="block pl-[0.5em] text-outline">Labs</span>
-        </h2>
+        </SplitReveal>
         <Reveal variant="stagger" className="grid gap-6 md:col-span-6 md:col-start-7">
           <p className="text-lead text-text">{eagleLabs.statement}</p>
           <div className="border-l border-accent pl-5">

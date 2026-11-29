@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
-import { gsap, refreshScroll } from "@/lib/animations/gsap";
+import { gsap, refreshScroll, ScrollTrigger } from "@/lib/animations/gsap";
 import { prefersReducedMotion } from "@/lib/animations/media";
 import { DURATION, EASE } from "@/lib/animations/tokens";
 import { getLenis } from "@/lib/scroll/lenis";
-import { scrollToTarget } from "@/lib/scroll/scrollTo";
+import { consumeSavedScroll, restoreScroll } from "@/lib/scroll/restoration";
+import { scrollToPosition, scrollToTarget } from "@/lib/scroll/scrollTo";
 import { markSiteReady } from "@/lib/utils/siteReady";
 
 const SEEN_KEY = "caleb:preloader-seen";
@@ -36,7 +37,8 @@ function rememberPreloader() {
 /**
  * Branded entrance.
  *
- * Waits only for real readiness (hydration + web fonts, capped), with a
+ * Waits only for real readiness (hydration + web fonts + window load,
+ * capped at 2.5 s), with a
  * short minimum on the first visit of a session and none afterwards or
  * under reduced motion. There is no fake percentage. It is server-rendered,
  * so it covers the page from the first paint; a CSS failsafe removes it even
@@ -58,17 +60,38 @@ export function Preloader() {
     const reduced = prefersReducedMotion();
     const minDelay = reduced || hasSeenPreloader() || alreadyHidden ? 0 : FIRST_VISIT_MIN_MS;
     const fonts = document.fonts?.ready ?? Promise.resolve();
+    // ScrollTrigger finishes laying out pin spacing on window "load"; a
+    // restored scroll position needs the final page height.
+    const loaded =
+      document.readyState === "complete"
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
 
     let cancelled = false;
     let tl: gsap.core.Timeline | null = null;
     getLenis()?.stop();
 
-    Promise.all([Promise.race([fonts, wait(FONT_WAIT_MAX_MS)]), wait(minDelay)]).then(() => {
+    Promise.all([Promise.race([Promise.all([fonts, loaded]), wait(FONT_WAIT_MAX_MS)]), wait(minDelay)]).then(() => {
       if (cancelled) return;
 
       // Final layout (fonts in) before measuring; honour deep links.
       refreshScroll();
-      if (window.location.hash) scrollToTarget(window.location.hash, { immediate: true });
+      // A reload returns to where the visitor was (like native browsers);
+      // otherwise a deep link (#chapter) wins. Both are re-applied while
+      // ScrollTrigger finishes laying out pins.
+      const saved = consumeSavedScroll();
+      const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      const isReload = navigation?.type === "reload";
+      const onRefresh = (listener: () => void) => {
+        ScrollTrigger.addEventListener("refresh", listener);
+        return () => ScrollTrigger.removeEventListener("refresh", listener);
+      };
+      if (saved !== null && (isReload || !window.location.hash)) {
+        restoreScroll(saved, (y) => scrollToPosition(y, { immediate: true }), onRefresh);
+      } else if (window.location.hash) {
+        const hash = window.location.hash;
+        restoreScroll(0, () => scrollToTarget(hash, { immediate: true }), onRefresh);
+      }
 
       const finish = () => {
         rememberPreloader();

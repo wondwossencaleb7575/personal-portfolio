@@ -22,17 +22,19 @@ export interface Chapter {
   title: string;
   /** Short label used in compact UI (nav indicator). */
   short: string;
+  /** One line shown under the title in the menu. */
+  summary: string;
 }
 
 export const chapters: readonly Chapter[] = [
-  { id: "arrival", index: "01", title: "The Arrival", short: "Arrival" },
-  { id: "identity", index: "02", title: "The Identity", short: "Identity" },
-  { id: "journey", index: "03", title: "The Journey", short: "Journey" },
-  { id: "work", index: "04", title: "The Work", short: "Work" },
-  { id: "arsenal", index: "05", title: "The Arsenal", short: "Arsenal" },
-  { id: "vision", index: "06", title: "The Vision", short: "Vision" },
-  { id: "beyond", index: "07", title: "Beyond the Screen", short: "Beyond" },
-  { id: "connection", index: "08", title: "The Connection", short: "Connection" },
+  { id: "arrival", index: "01", title: "The Arrival", short: "Arrival", summary: "Building what comes next" },
+  { id: "identity", index: "02", title: "The Identity", short: "Identity", summary: "Turning ideas into digital experiences" },
+  { id: "journey", index: "03", title: "The Journey", short: "Journey", summary: "From Grade 9 to Eagle Labs Academy" },
+  { id: "work", index: "04", title: "The Work", short: "Work", summary: "Selected projects" },
+  { id: "arsenal", index: "05", title: "The Arsenal", short: "Arsenal", summary: "Tools of the craft" },
+  { id: "vision", index: "06", title: "The Vision", short: "Vision", summary: "Eagle Labs — Build. Solve. Launch." },
+  { id: "beyond", index: "07", title: "Beyond the Screen", short: "Beyond", summary: "Principles, and what is off screen" },
+  { id: "connection", index: "08", title: "The Connection", short: "Connection", summary: "Let's build what comes next" },
 ] as const;
 
 export const chapterCount = chapters.length;

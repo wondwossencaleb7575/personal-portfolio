@@ -128,7 +128,7 @@ export function HeroObject({ quality, animate }: HeroObjectProps) {
     [resources],
   );
 
-  const live = useRef({ open: -1, openTarget: 0, hover: 0, impulse: 0, time: 0, reveal: 0 });
+  const live = useRef({ open: -1, openTarget: 0, hover: 0, impulse: 0, time: 0, reveal: 0, leanX: 0, leanY: 0 });
 
   const layoutBlades = (open: number) => {
     const mesh = blades.current;
@@ -182,8 +182,12 @@ export function HeroObject({ quality, animate }: HeroObjectProps) {
     if (g) {
       g.visible = reveal > 0.002;
       g.scale.setScalar(0.8 + eased * 0.2);
-      g.rotation.y = s.spin + t * 0.07 + l.impulse * 0.6;
-      g.rotation.x = s.tilt + Math.sin(t * 0.35) * 0.05;
+      // Lean: the object turns a few degrees toward a fine pointer (damped).
+      const pointerOn = heroPointer.active && animate;
+      l.leanX = damp(l.leanX, pointerOn ? heroPointer.x * 0.22 : 0, 2.2, delta);
+      l.leanY = damp(l.leanY, pointerOn ? -heroPointer.y * 0.14 : 0, 2.2, delta);
+      g.rotation.y = s.spin + t * 0.07 + l.impulse * 0.6 + l.leanX;
+      g.rotation.x = s.tilt + Math.sin(t * 0.35) * 0.05 + l.leanY;
       g.position.y = Math.sin(t * 0.5) * 0.06;
     }
 
