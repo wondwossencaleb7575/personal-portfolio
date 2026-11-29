@@ -70,7 +70,7 @@ async function scrollToY(page, y) {
     const idTop = await page.evaluate(() => document.getElementById("identity").getBoundingClientRect().top + scrollY);
     await scrollToY(page, idTop + 900);
     const idState = await page.evaluate(() => {
-      const stage = document.querySelector('[data-scene="identity"]');
+      const stage = document.querySelector('[data-identity="stage"]');
       const r = stage.getBoundingClientRect();
       const fills = [...document.querySelectorAll('[data-identity="fill"]')].map((f) => getComputedStyle(f).clipPath);
       return { top: Math.round(r.top), fills, nav: document.querySelector("header p.label")?.textContent };
@@ -249,7 +249,7 @@ async function scrollToY(page, y) {
       trackMode: document.querySelector(".h-track")?.dataset.mode ?? "vertical",
       overflowX: document.documentElement.scrollWidth - window.innerWidth,
     }));
-    check("tablet: arrival + identity pinned, work vertical", info.pinSpacers === 2 && info.trackMode === "vertical", JSON.stringify(info));
+    check("tablet: only the hero pins, work vertical", info.pinSpacers === 1 && info.trackMode === "vertical", JSON.stringify(info));
     check("tablet: no horizontal overflow", info.overflowX <= 0);
     const y = await page.evaluate(() => document.getElementById("work").getBoundingClientRect().top + scrollY);
     await scrollToY(page, y + 40);

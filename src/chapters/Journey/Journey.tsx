@@ -1,51 +1,58 @@
-import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
-import { chapterHeadingId } from "@/data/navigation";
-import { journey } from "@/data/profile";
+import { ChapterHeading } from "@/components/layout/ChapterHeading";
+import { ChapterWrapper } from "@/components/layout/ChapterWrapper";
+import { journey } from "@/data/journey";
+import { isPlaceholder } from "@/data/site";
+import { Milestone } from "./Milestone";
 
 /**
- * 03 — The Journey. A scroll-drawn timeline.
- * Milestones are listed in order only; dates show as "to be added" until
- * Caleb provides them (see `period` in data/profile.ts).
+ * 03 — The Journey. Desktop: a sticky giant marker on the left mirrors the
+ * milestone being read on the right, while the spine draws with scroll.
+ * Phones and tablets: a single vertical column, each step carrying its own
+ * number. Content lives in data/journey.ts.
  */
 export function Journey() {
+  const first = journey[0];
+  const total = String(journey.length).padStart(2, "0");
+
   return (
     <ChapterWrapper id="journey" scene="journey" stageClassName="gutter">
-      <header className="grid gap-8 md:grid-cols-12">
-        <ChapterLabel id="journey" className="md:col-span-12" />
-        <h2 id={chapterHeadingId("journey")} className="text-display md:col-span-8">
-          The path <span className="text-outline">so far.</span>
-        </h2>
-        <p className="max-w-md self-end text-muted md:col-span-4">
-          The milestones that shaped how Caleb builds, in the order they happened.
-        </p>
-      </header>
+      <ChapterHeading
+        id="journey"
+        lines={["The path", ["so far.", "outline"]]}
+        aside="Milestones that shaped how Caleb builds — from a first line of code in Grade 9 to the Academy."
+      />
 
-      <ol data-journey="list" className="relative mt-20 md:mt-28">
-        <span aria-hidden className="absolute top-0 bottom-0 left-[0.3125rem] w-px bg-line md:left-[calc(25%+0.3125rem)]">
-          <span data-journey="spine" className="absolute inset-0 bg-linear-to-b from-accent to-accent-soft" />
-        </span>
+      <div className="mt-20 grid lg:mt-28 lg:grid-cols-12 lg:gap-10">
+        <div aria-hidden className="hidden lg:col-span-4 lg:block">
+          <div className="sticky top-[24vh]">
+            <p className="label">Milestone</p>
+            <p className="mt-3 flex items-end gap-4">
+              <span
+                data-journey="count"
+                className="block font-display text-[clamp(8rem,15vw,15rem)] leading-[0.8] font-medium tracking-[-0.06em] text-accent-soft"
+              >
+                01
+              </span>
+              <span className="label pb-3">/ {total}</span>
+            </p>
+            <p data-journey="period" className="label mt-6 text-accent-soft">
+              {isPlaceholder(first.period) ? "Date to add" : first.period}
+            </p>
+            <p data-journey="title" className="mt-2 max-w-xs font-display text-title">
+              {first.title}
+            </p>
+          </div>
+        </div>
 
-        {journey.map((step, i) => (
-          <li
-            key={step.title}
-            data-journey="step"
-            className="relative grid gap-3 pb-16 pl-10 last:pb-0 md:grid-cols-4 md:gap-10 md:pb-24 md:pl-0"
-          >
-            <div className="label flex flex-col gap-1 md:pr-10 md:text-right">
-              <span className="text-accent-soft">Step {String(i + 1).padStart(2, "0")}</span>
-              <span>{step.period ?? "Date to be added"}</span>
-            </div>
-            <span
-              aria-hidden
-              className="absolute top-1 left-0 size-2.75 rounded-full border border-accent-soft bg-bg md:left-1/4"
-            />
-            <div className="md:col-span-3 md:pl-12">
-              <h3 className="text-title">{step.title}</h3>
-              <p className="mt-3 max-w-xl text-muted">{step.detail}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+        <ol data-journey="list" className="relative lg:col-span-8">
+          <span aria-hidden className="absolute top-2 bottom-0 left-[0.3125rem] w-px bg-line md:left-[0.8125rem]">
+            <span data-journey="spine" className="absolute inset-0 bg-linear-to-b from-accent to-accent-soft" />
+          </span>
+          {journey.map((milestone, i) => (
+            <Milestone key={milestone.id} milestone={milestone} index={i} />
+          ))}
+        </ol>
+      </div>
     </ChapterWrapper>
   );
 }

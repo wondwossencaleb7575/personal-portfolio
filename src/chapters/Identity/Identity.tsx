@@ -1,56 +1,110 @@
+import Image from "next/image";
+import { Editable, PlaceholderChip } from "@/components/content/Editable";
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
+import { Reveal } from "@/components/motion/Reveal";
 import { chapterHeadingId } from "@/data/navigation";
-import { identity, profile } from "@/data/profile";
+import { identityContent as content } from "@/data/profile";
 
 /**
- * 02 — The Identity. The representative PINNED chapter.
- * Each role is drawn twice: an outline layer and a solid layer the scene
- * wipes in with scroll (see `identity` in lib/animations/scenes.ts).
- * Without motion the solid layer is simply fully visible.
+ * 02 — The Identity. Editorial introduction in two movements:
+ *
+ *   stage     (pinned on desktop) the headline fills line by line from
+ *             outline to solid while the portrait frame opens and the
+ *             facts strip settles — scene `identity` in scenes.ts
+ *   intro     who Caleb is (facts only), then the intersection as a
+ *             typographic equation
  */
 export function Identity() {
   return (
-    <ChapterWrapper
-      id="identity"
-      layout="pinned"
-      scene="identity"
-      stageClassName="gutter flex min-h-svh flex-col justify-center gap-10 py-[calc(var(--nav-height)+2rem)] md:gap-14"
-    >
-      <div className="flex items-center justify-between gap-6">
-        <ChapterLabel id="identity" />
-        <div aria-hidden className="hidden h-px w-40 bg-line md:block">
-          <div data-identity="progress" className="h-px w-full origin-left bg-accent-soft" />
+    <ChapterWrapper id="identity" layout="pinned" scene="identity">
+      <div
+        data-identity="stage"
+        className="gutter relative flex min-h-svh flex-col justify-center gap-10 py-[calc(var(--nav-height)+2rem)] lg:gap-14"
+      >
+        <div className="flex items-center justify-between gap-6">
+          <ChapterLabel id="identity" />
+          <div aria-hidden className="hidden h-px w-40 bg-line lg:block">
+            <div data-identity="progress" className="h-px w-full origin-left bg-accent-soft" />
+          </div>
         </div>
+
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+          <h2
+            id={chapterHeadingId("identity")}
+            className="font-display text-[clamp(2.75rem,7.4vw,8.25rem)] leading-[0.92] font-medium tracking-[-0.045em] lg:col-span-8"
+          >
+            {content.headline.map((line) => (
+              <span key={line} data-identity="line" className="relative block">
+                <span className="text-outline">{line}</span>
+                <span data-identity="fill" aria-hidden className="absolute inset-0 text-text">
+                  {line}
+                </span>
+              </span>
+            ))}
+          </h2>
+
+          <figure
+            data-identity="portrait"
+            className="relative aspect-4/5 w-full max-w-sm overflow-hidden border border-line bg-surface lg:col-span-4 lg:max-w-none lg:justify-self-end"
+          >
+            <Editable
+              value={content.portrait}
+              fallback={(p) => (
+                <div className="absolute inset-0 flex flex-col justify-between p-5">
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-[radial-gradient(70%_55%_at_60%_35%,var(--color-glow-faint),transparent_70%),linear-gradient(to_right,var(--color-line)_1px,transparent_1px)] bg-size-[100%_100%,20%_100%]"
+                  />
+                  <span className="label relative">Portrait</span>
+                  <PlaceholderChip hint={p.hint} className="relative self-start" />
+                </div>
+              )}
+            >
+              {(photo) => <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />}
+            </Editable>
+          </figure>
+        </div>
+
+        <dl data-identity="facts" className="grid grid-cols-2 gap-y-6 border-t border-line pt-6 md:grid-cols-4">
+          {content.facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="label">{fact.label}</dt>
+              <dd className="mt-2 font-display text-lg text-text md:text-xl">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <h2 id={chapterHeadingId("identity")} className="sr-only">
-        {profile.roles.join(", ")}
-      </h2>
+      <div className="gutter pt-[clamp(4rem,10vh,8rem)] pb-(--section-pad-y)">
+        <Reveal variant="stagger" className="grid gap-6 lg:grid-cols-12">
+          <p className="text-lead text-text lg:col-span-7 lg:col-start-2">{content.intro[0]}</p>
+          <p className="text-lead text-muted lg:col-span-7 lg:col-start-2">{content.intro[1]}</p>
+          <div className="lg:col-span-7 lg:col-start-2">
+            <Editable value={content.story}>{(story) => <p className="text-lead text-muted">{story}</p>}</Editable>
+          </div>
+        </Reveal>
 
-      <ul className="grid gap-6 md:gap-4">
-        {identity.map(({ role, detail }, i) => (
-          <li
-            key={role}
-            data-identity="row"
-            className="grid items-baseline gap-2 border-t border-line pt-4 md:grid-cols-12 md:gap-6"
-          >
-            <span className="label tabular-nums md:col-span-1">0{i + 1}</span>
-            <p className="relative font-display text-[clamp(2.4rem,6.6vw,7.25rem)] leading-[0.95] font-medium tracking-[-0.045em] md:col-span-8">
-              <span className="text-outline">{role}</span>
-              <span data-identity="fill" aria-hidden className="absolute inset-0 text-text">
-                {role}
-              </span>
-            </p>
-            <p data-identity="detail" className="text-muted md:col-span-3 md:text-right">
-              {detail}
-            </p>
-          </li>
-        ))}
-      </ul>
-
-      <p data-identity="summary" className="max-w-2xl text-lead text-muted">
-        {profile.summary}
-      </p>
+        <div className="mt-24 lg:mt-36">
+          <p className="label mb-8">Where it meets</p>
+          <Reveal as="ol" variant="stagger" className="grid gap-8 lg:grid-cols-4 lg:gap-6">
+            {content.intersection.map((part, i) => (
+              <li key={part.name} className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+                <div className="flex-1 border-t border-line pt-5">
+                  <p className="font-display text-title">{part.name}</p>
+                  <p className="mt-3 max-w-xs text-muted">{part.line}</p>
+                </div>
+                <span aria-hidden className="font-display text-title text-accent lg:pt-4">
+                  {i === content.intersection.length - 1 ? "=" : "+"}
+                </span>
+              </li>
+            ))}
+            <li className="border-t border-accent pt-5">
+              <p className="font-display text-title text-accent-soft">Digital experiences.</p>
+              <p className="mt-3 max-w-xs text-muted">What the three add up to — and what every project here sets out to be.</p>
+            </li>
+          </Reveal>
+        </div>
+      </div>
     </ChapterWrapper>
   );
 }

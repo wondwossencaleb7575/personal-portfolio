@@ -3,9 +3,10 @@
 A cinematic, scroll-driven personal portfolio for Caleb Wondwossen: developer, founder of Eagle Labs, creative technologist.
 **Build. Solve. Launch.**
 
-Phase 1 of 6 laid the foundation (design system, scrolling and animation architecture). Phase 2 built the
-cinematic 3D hero, "The Origin". Reports: [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md),
-[`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md).
+Phase 1 laid the foundation (design system, scrolling and animation architecture), Phase 2 built the cinematic 3D
+hero "The Origin", and Phase 3 completed the eight-chapter story. Reports:
+[`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md), [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md),
+[`docs/PHASE3_REPORT.md`](docs/PHASE3_REPORT.md).
 
 ## Stack
 
@@ -36,7 +37,8 @@ Open http://localhost:3000.
 
 The browser checks use Playwright, which is not a project dependency. Install it once with
 `npm i -D playwright && npx playwright install chromium`, then start the app (`npm run build && npm start`) and run
-`npm run test:e2e`. `tests/phase2.e2e.mjs` checks the 3D hero (stages, GPU memory, fallbacks), and
+`npm run test:e2e`. `tests/phase2.e2e.mjs` checks the 3D hero (stages, GPU memory, fallbacks),
+`tests/phase3.e2e.mjs` checks every chapter (dialogs, deep links, layouts per device), and
 `tests/lifecycle.e2e.mjs` runs against `npm run dev` and checks StrictMode cleanup.
 
 Add `?debug3d` to the URL to expose the renderer and hero state on `window`. Add `?quality=high|medium|low` to force a
@@ -56,7 +58,8 @@ src/
     three/        SceneSlot (loader/decider), SceneCanvas (R3F, lazy), SceneFallback (poster),
                   HeroScene + HeroObject/Lighting/Camera/Particles/Atmosphere
     ui/           Button, Preloader
-  data/           navigation.ts (chapters), profile.ts, projects.ts — all copy lives here
+  data/           all copy lives here: profile, journey, projects, skills, eagleLabs, beyond, socials,
+                  navigation; site.ts holds the placeholder system (SHOW_PLACEHOLDERS)
   hooks/          useMotion (GSAP lifecycle), useActiveChapter, useReducedMotion, …
   lib/
     animations/   gsap.ts (plugin registration), scenes.ts (chapter timelines), tokens.ts, media.ts
@@ -69,6 +72,7 @@ tests/            Playwright acceptance + lifecycle scripts
 
 ## Content rules
 
-All copy is in `src/data/`. It comes from Caleb's published Eagle Labs site and the Phase 1 brief. Do not add dates,
-statistics, clients, testimonials or achievements Caleb hasn't provided. Unknown values are `null` and render as
-"to be added".
+All copy is in `src/data/`. It comes from Caleb's published Eagle Labs site, his project repositories and the
+phase briefs. Do not add dates, statistics, clients, testimonials or achievements Caleb hasn't provided. Unknown
+values are written as `placeholder("…")` and render as "+ Add: …" chips; set `SHOW_PLACEHOLDERS = false` in
+`src/data/site.ts` to hide them all. The full list is in `docs/PHASE3_REPORT.md` (section F).

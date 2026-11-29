@@ -18,30 +18,43 @@
  * - Selector strings are scoped to the scene root by gsap.matchMedia.
  */
 import type { MotionSetup } from "@/hooks/useMotion";
-import { gsap } from "./gsap";
+import { gsap, ScrollTrigger } from "./gsap";
 import { DURATION, EASE, SCRUB, STAGGER } from "./tokens";
 
 const q = (root: HTMLElement, selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
 
 /**
- * 02 — Identity: the representative PINNED sequence.
- * Each role fills from outline to solid as the visitor scrolls; its detail
- * line follows. Pinned on tablet/desktop only; mobile gets light reveals
- * and natural scrolling.
+ * 02 — Identity. Desktop: the stage pins while the headline fills line by
+ * line (outline → solid), the portrait frame opens and the facts settle.
+ * Tablet and phone: no pin — the same elements simply enter.
  */
 const identity: MotionSetup = ({ root, conditions }) => {
   if (!conditions.motion) return;
+  const stage = root.querySelector<HTMLElement>('[data-identity="stage"]');
+  if (!stage) return;
+  const lines = q(root, '[data-identity="line"]');
+  const facts = q(root, '[data-identity="facts"] > div');
 
-  const rows = q(root, '[data-identity="row"]');
-
-  if (conditions.mobile) {
-    rows.forEach((row) => {
-      gsap.from(row, {
-        autoAlpha: 0,
-        y: 32,
-        duration: DURATION.slow,
-        scrollTrigger: { trigger: row, start: "top 85%", once: true },
-      });
+  if (!conditions.desktop) {
+    gsap.from(lines, {
+      autoAlpha: 0,
+      y: 40,
+      stagger: STAGGER.lines,
+      duration: DURATION.slow,
+      scrollTrigger: { trigger: stage, start: "top 70%", once: true },
+    });
+    gsap.from('[data-identity="portrait"]', {
+      clipPath: "inset(100% 0% 0% 0%)",
+      duration: DURATION.cinematic,
+      ease: EASE.inOut,
+      scrollTrigger: { trigger: '[data-identity="portrait"]', start: "top 85%", once: true },
+    });
+    gsap.from(facts, {
+      autoAlpha: 0,
+      y: 16,
+      stagger: STAGGER.items,
+      duration: DURATION.slow,
+      scrollTrigger: { trigger: '[data-identity="facts"]', start: "top 90%", once: true },
     });
     return;
   }
@@ -49,33 +62,68 @@ const identity: MotionSetup = ({ root, conditions }) => {
   const tl = gsap.timeline({
     defaults: { ease: EASE.scrub },
     scrollTrigger: {
-      trigger: root,
+      trigger: stage,
       start: "top top",
-      end: () => `+=${window.innerHeight * (conditions.desktop ? 2.4 : 1.6)}`,
-      pin: true,
+      end: () => `+=${window.innerHeight * 1.6}`,
+      pin: stage,
       scrub: SCRUB.smooth,
       anticipatePin: 1,
       invalidateOnRefresh: true,
     },
   });
-
-  rows.forEach((row, i) => {
-    const fill = row.querySelector('[data-identity="fill"]');
-    const detail = row.querySelector('[data-identity="detail"]');
+  lines.forEach((line, i) => {
     // Negative top/bottom insets keep ascenders and descenders unclipped.
-    tl.fromTo(fill, { clipPath: "inset(-20% 100% -30% 0%)" }, { clipPath: "inset(-20% 0% -30% 0%)", duration: 1 }, i);
-    tl.fromTo(detail, { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.5 }, i + 0.45);
+    tl.fromTo(
+      line.querySelector('[data-identity="fill"]'),
+      { clipPath: "inset(-20% 100% -30% 0%)" },
+      { clipPath: "inset(-20% 0% -30% 0%)", duration: 1 },
+      i * 0.8,
+    );
   });
-
-  tl.fromTo('[data-identity="progress"]', { scaleX: 0 }, { scaleX: 1, duration: rows.length, transformOrigin: "0% 50%" }, 0);
-  tl.fromTo('[data-identity="summary"]', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6 }, rows.length - 0.2);
-  // A short hold so the final state can be read before the pin releases.
-  tl.to({}, { duration: 0.4 });
+  const end = (lines.length - 1) * 0.8 + 1;
+  tl.fromTo('[data-identity="portrait"]', { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "power2.inOut" }, 0.1)
+    .fromTo(facts, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.18, duration: 0.5 }, end - 0.8)
+    .fromTo('[data-identity="progress"]', { scaleX: 0 }, { scaleX: 1, duration: end }, 0)
+    .to({}, { duration: 0.35 });
 };
 
-/** 03 — Journey: the timeline spine draws with scroll; steps arrive in turn. */
+/**
+ * 03 — Journey. A sticky marker shows the milestone being read (state, so it
+ * updates even under reduced motion); with motion, the spine draws with
+ * scroll and each milestone rises in.
+ */
 const journey: MotionSetup = ({ root, conditions }) => {
-  if (!conditions.motion) return;
+  const steps = q(root, '[data-journey="step"]');
+  const count = root.querySelector<HTMLElement>('[data-journey="count"]');
+  const period = root.querySelector<HTMLElement>('[data-journey="period"]');
+  const title = root.querySelector<HTMLElement>('[data-journey="title"]');
+  let active = -1;
+
+  const activate = (index: number) => {
+    if (index === active) return;
+    const direction = index > active ? 1 : -1;
+    active = index;
+    steps.forEach((step, i) => (step.dataset.active = String(i === index)));
+    const step = steps[index];
+    if (count) count.textContent = String(index + 1).padStart(2, "0");
+    if (period) period.textContent = step.dataset.period ?? "";
+    if (title) title.textContent = step.dataset.title ?? "";
+    if (conditions.motion && count) {
+      gsap.fromTo(count, { yPercent: 40 * direction, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: DURATION.base, overwrite: true });
+    }
+  };
+
+  steps.forEach((step, i) => {
+    ScrollTrigger.create({
+      trigger: step,
+      start: "top 55%",
+      end: "bottom 55%",
+      onToggle: (self) => self.isActive && activate(i),
+    });
+  });
+  activate(0);
+
+  if (!conditions.motion) return () => steps.forEach((step) => delete step.dataset.active);
 
   gsap.fromTo(
     '[data-journey="spine"]',
@@ -84,26 +132,37 @@ const journey: MotionSetup = ({ root, conditions }) => {
       scaleY: 1,
       transformOrigin: "50% 0%",
       ease: EASE.scrub,
-      scrollTrigger: { trigger: '[data-journey="list"]', start: "top 65%", end: "bottom 65%", scrub: SCRUB.tight },
+      scrollTrigger: { trigger: '[data-journey="list"]', start: "top 55%", end: "bottom 55%", scrub: SCRUB.tight },
     },
   );
-
-  q(root, '[data-journey="step"]').forEach((step) => {
-    gsap.from(step.children, {
+  steps.forEach((step) => {
+    gsap.from(step.querySelectorAll("[data-journey-part]"), {
       autoAlpha: 0,
       y: 28,
       stagger: STAGGER.items,
       duration: DURATION.slow,
-      scrollTrigger: { trigger: step, start: "top 75%", once: true },
+      scrollTrigger: { trigger: step, start: "top 78%", once: true },
     });
   });
+
+  return () => steps.forEach((step) => delete step.dataset.active);
 };
 
-/** 06 — Vision: Build / Solve / Launch drift at different depths. */
-const vision: MotionSetup = ({ conditions }) => {
+/**
+ * 06 — Vision. The page deepens to navy while Eagle Labs is on screen,
+ * Build / Solve / Launch drift at different depths, and a connector draws
+ * across the three directions.
+ */
+const vision: MotionSetup = ({ root, conditions }) => {
   if (!conditions.motion) return;
 
-  gsap.utils.toArray<HTMLElement>('[data-vision="word"]').forEach((word) => {
+  gsap
+    .timeline({ scrollTrigger: { trigger: root, start: "top 75%", end: "bottom 25%", scrub: true } })
+    .fromTo('[data-vision="tone"]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1, ease: EASE.scrub })
+    .to('[data-vision="tone"]', { autoAlpha: 1, duration: 3 })
+    .to('[data-vision="tone"]', { autoAlpha: 0, duration: 1, ease: EASE.scrub });
+
+  gsap.utils.toArray<HTMLElement>('[data-vision="word"]', root).forEach((word) => {
     const depth = Number(word.dataset.depth ?? 1) * (conditions.mobile ? 0.5 : 1);
     gsap.fromTo(
       word,
@@ -115,18 +174,57 @@ const vision: MotionSetup = ({ conditions }) => {
       },
     );
   });
+
+  gsap.fromTo(
+    '[data-vision="connector"]',
+    { scaleX: 0 },
+    {
+      scaleX: 1,
+      transformOrigin: "0% 50%",
+      ease: EASE.scrub,
+      scrollTrigger: { trigger: '[data-vision="directions"]', start: "top 80%", end: "top 35%", scrub: SCRUB.tight },
+    },
+  );
+  gsap.from('[data-vision="direction"]', {
+    autoAlpha: 0,
+    y: 40,
+    stagger: 0.15,
+    duration: DURATION.slow,
+    scrollTrigger: { trigger: '[data-vision="directions"]', start: "top 75%", once: true },
+  });
 };
 
-/** 07 — Beyond: principles rise line by line out of masks. */
+/**
+ * 07 — Beyond the Screen. Deliberately slow and quiet: principles rise line
+ * by line, the themes surface one at a time, and the light behind them
+ * warms gently as the visitor reads.
+ */
 const beyond: MotionSetup = ({ root, conditions }) => {
   if (!conditions.motion) return;
 
   gsap.from(q(root, '[data-beyond="line"] > span'), {
     yPercent: 110,
-    stagger: STAGGER.lines,
-    duration: DURATION.cinematic,
+    stagger: 0.14,
+    duration: DURATION.cinematic + 0.4,
     scrollTrigger: { trigger: '[data-beyond="lines"]', start: "top 75%", once: true },
   });
+  gsap.from(q(root, '[data-beyond="theme"]'), {
+    autoAlpha: 0,
+    y: 12,
+    stagger: 0.2,
+    duration: DURATION.slow + 0.4,
+    scrollTrigger: { trigger: '[data-beyond="themes"]', start: "top 85%", once: true },
+  });
+  gsap.fromTo(
+    '[data-beyond="glow"]',
+    { autoAlpha: 0.2, scale: 0.8 },
+    {
+      autoAlpha: 1,
+      scale: 1.1,
+      ease: EASE.scrub,
+      scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
+    },
+  );
 };
 
 export const scenes = { identity, journey, vision, beyond } satisfies Record<string, MotionSetup>;

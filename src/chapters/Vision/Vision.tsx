@@ -1,34 +1,45 @@
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { Reveal } from "@/components/motion/Reveal";
+import { eagleLabs } from "@/data/eagleLabs";
 import { chapterHeadingId } from "@/data/navigation";
-import { profile, vision } from "@/data/profile";
+import { getProject } from "@/data/projects";
+import { PlaceholderChip } from "@/components/content/Editable";
 
 const depths = [0.6, 1.2, 0.9];
-const indents = ["md:pl-0", "md:pl-[18%]", "md:pl-[36%]"];
+const indents = ["md:pl-0", "md:pl-[16%]", "md:pl-[32%]"];
 
 /**
- * 06 — The Vision. Eagle Labs, its three focus areas and its philosophy,
- * with the philosophy words drifting at different depths (parallax).
+ * 06 — The Vision. Eagle Labs: the wordmark and philosophy at full scale,
+ * the statement and long-term aim, then the three directions — each tied
+ * back to Caleb's own projects. The page deepens to navy while it is on
+ * screen (scene `vision`), so the company reads as its own world inside
+ * the personal story.
  */
 export function Vision() {
   return (
     <ChapterWrapper id="vision" scene="vision" className="overflow-clip" stageClassName="gutter relative isolate">
+      {/* Tone shift backdrop: navy depth + a low horizon glow. */}
       <div
+        data-vision="tone"
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 h-[70vh] bg-[radial-gradient(50%_50%_at_50%_50%,var(--color-glow-faint),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 -inset-y-(--section-pad-y) -z-10 bg-surface bg-[radial-gradient(60%_40%_at_50%_100%,var(--color-glow-faint),transparent_70%)]"
       />
 
       <header className="grid gap-8 md:grid-cols-12">
         <ChapterLabel id="vision" className="md:col-span-12" />
-        <h2 id={chapterHeadingId("vision")} className="text-headline md:col-span-5">
-          {profile.company}
+        <h2 id={chapterHeadingId("vision")} className="font-display text-[clamp(3.5rem,14vw,15rem)] leading-[0.82] font-medium tracking-[-0.06em] uppercase md:col-span-12">
+          <span className="block">Eagle</span>
+          <span className="block pl-[0.5em] text-outline">Labs</span>
         </h2>
-        <p className="text-lead text-muted md:col-span-6 md:col-start-7">{vision.statement}</p>
+        <Reveal variant="stagger" className="grid gap-4 md:col-span-6 md:col-start-7">
+          <p className="text-lead text-text">{eagleLabs.statement}</p>
+          <p className="text-muted">{eagleLabs.ambition}</p>
+        </Reveal>
       </header>
 
-      <p className="my-20 font-display text-mega font-medium md:my-28">
-        <span className="sr-only">{profile.philosophy.join(" ")}</span>
-        {profile.philosophy.map((word, i) => (
+      <p className="my-24 font-display text-mega font-medium md:my-36">
+        <span className="sr-only">{eagleLabs.philosophy.join(" ")}</span>
+        {eagleLabs.philosophy.map((word, i) => (
           <span
             key={word}
             aria-hidden
@@ -41,21 +52,53 @@ export function Vision() {
         ))}
       </p>
 
-      <Reveal
-        as="ul"
-        variant="stagger"
-        className="grid divide-y divide-line border border-line md:grid-cols-3 md:divide-x md:divide-y-0"
-      >
-        {vision.focus.map((area, i) => (
-          <li key={area.name} className="flex flex-col gap-10 p-6 md:p-8">
-            <span className="label text-accent-soft">06.{String(i + 1).padStart(2, "0")}</span>
-            <div>
-              <h3 className="text-title">{area.name}</h3>
-              <p className="mt-2 text-muted">{area.detail}</p>
-            </div>
-          </li>
-        ))}
-      </Reveal>
+      <div data-vision="directions">
+        <div className="mb-10 flex items-center gap-4">
+          <p className="label shrink-0 text-text">Three directions</p>
+          <div className="h-px flex-1 bg-line">
+            <div data-vision="connector" className="h-px w-full origin-left bg-linear-to-r from-accent to-accent-soft" />
+          </div>
+        </div>
+        <ol className="grid gap-12 md:grid-cols-3 md:gap-8">
+          {eagleLabs.directions.map((direction) => (
+            <li key={direction.id} data-vision="direction" className="flex flex-col gap-6">
+              <p className="font-display text-[clamp(4rem,8vw,7rem)] leading-none font-medium tracking-[-0.06em] text-accent-soft/80">
+                {direction.index}
+              </p>
+              <div>
+                <h3 className="text-title">{direction.name}</h3>
+                <p className="mt-3 max-w-xs text-muted">{direction.line}</p>
+              </div>
+              <div className="mt-auto border-t border-line pt-4">
+                <p className="label mb-3">Caleb&rsquo;s work here</p>
+                {direction.work.length > 0 ? (
+                  <ul className="grid gap-2">
+                    {direction.work.map((slug) => {
+                      const project = getProject(slug);
+                      if (!project) return null;
+                      return (
+                        <li key={slug}>
+                          <a
+                            href={`#project-${slug}`}
+                            className="group inline-flex items-baseline gap-2 text-text transition-colors hover:text-accent-soft"
+                          >
+                            {project.title}
+                            <span aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1">
+                              →
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <PlaceholderChip hint="An AI project, once one is published" />
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </ChapterWrapper>
   );
 }

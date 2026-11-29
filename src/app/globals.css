@@ -141,7 +141,7 @@
   }
 
   .h-track[data-mode="horizontal"] > * {
-    width: min(34rem, 42vw);
+    width: min(58rem, 64vw);
     flex-shrink: 0;
   }
 }

@@ -1,40 +1,55 @@
-import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
+import { Editable } from "@/components/content/Editable";
+import { ChapterHeading } from "@/components/layout/ChapterHeading";
+import { ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { Reveal } from "@/components/motion/Reveal";
-import { chapterHeadingId } from "@/data/navigation";
-import { arsenal } from "@/data/profile";
+import { projects } from "@/data/projects";
+import { learningNow, skillGroups } from "@/data/skills";
+import { SkillMatrix } from "./SkillMatrix";
 
 /**
- * 05 — The Arsenal. An editorial index of capabilities — typographic rows
- * that respond to hover/focus instead of a grid of skill cards.
+ * 05 — The Arsenal. No bars, no percentages. Capabilities are grouped by
+ * the Eagle Labs verbs (Build / Solve / Create / Share) and backed by
+ * evidence: the matrix shows which project uses what.
  */
 export function Arsenal() {
   return (
     <ChapterWrapper id="arsenal" className="gutter">
-      <header className="grid gap-8 md:grid-cols-12">
-        <ChapterLabel id="arsenal" className="md:col-span-12" />
-        <h2 id={chapterHeadingId("arsenal")} className="text-display md:col-span-8">
-          Tools of <span className="text-outline">the craft.</span>
-        </h2>
-        <p className="max-w-md self-end text-muted md:col-span-4">
-          The disciplines Caleb works across, from first script to shipped product.
-        </p>
-      </header>
+      <ChapterHeading
+        id="arsenal"
+        lines={["Tools of", ["the craft.", "outline"]]}
+        aside="What Caleb works with — each capability shown alongside the projects that use it. Practical, honest, and still growing."
+      />
 
-      <Reveal as="ul" variant="stagger" className="mt-16 border-b border-line md:mt-24">
-        {arsenal.map((skill, i) => (
-          <li
-            key={skill.name}
-            className="group grid gap-2 border-t border-line py-6 transition-colors duration-500 hover:bg-surface/50 md:grid-cols-12 md:items-baseline md:gap-6 md:py-8"
-          >
-            <span className="label tabular-nums transition-colors duration-500 group-hover:text-accent-soft md:col-span-1">
-              05.{String(i + 1).padStart(2, "0")}
-            </span>
-            <h3 className="text-headline transition-transform duration-700 ease-out-expo group-hover:translate-x-3 md:col-span-7">
-              {skill.name}
-            </h3>
-            <p className="text-muted md:col-span-4 md:text-right">{skill.detail}</p>
-          </li>
+      <Reveal as="div" variant="stagger" className="mt-20 grid gap-px border border-line bg-line md:grid-cols-2 lg:mt-28 lg:grid-cols-4">
+        {skillGroups.map((group) => (
+          <section key={group.id} aria-labelledby={`skills-${group.id}`} className="group flex flex-col gap-8 bg-bg p-6 md:p-8">
+            <div>
+              <p className="font-display text-headline text-outline transition-colors duration-700 group-hover:text-accent-soft group-hover:[-webkit-text-stroke-color:transparent]">
+                {group.verb}
+              </p>
+              <h3 id={`skills-${group.id}`} className="label mt-3 text-text">
+                {group.title}
+              </h3>
+            </div>
+            <ul className="mt-auto grid gap-5">
+              {group.skills.map((skill) => (
+                <li key={skill.id} className="border-t border-line pt-4">
+                  <p className="font-display text-lg text-text">{skill.name}</p>
+                  <p className="mt-1 text-sm text-muted">{skill.note}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
+      </Reveal>
+
+      <Reveal className="mt-24 lg:mt-32">
+        <SkillMatrix groups={skillGroups} projects={projects} />
+      </Reveal>
+
+      <Reveal className="mt-16 flex flex-col gap-3 border-t border-line pt-6 md:flex-row md:items-baseline md:gap-10">
+        <p className="label shrink-0">Learning now</p>
+        <Editable value={learningNow}>{(text) => <p className="text-lead text-text">{text}</p>}</Editable>
       </Reveal>
     </ChapterWrapper>
   );

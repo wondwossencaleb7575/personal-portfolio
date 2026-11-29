@@ -15,7 +15,8 @@
  *   04 Transformation  camera swings to a new angle; iris opens; lattice and
  *                       aligned orbits appear; Build. Solve. Launch. step in
  *   05 Transition      camera pulls back; object settles right; outro + cue;
- *                       the pin releases into the Identity chapter
+ *                       the pin releases, and as Identity rises the 3D
+ *                       world recedes (hand-off into Chapter 02)
  * Phones (motion allowed) — natural scroll; text blocks reveal on entry and
  *   the object transforms with the hero's scroll progress (no pin).
  * Reduced motion — no timeline: a composed still and a static, stacked layout.
@@ -182,6 +183,17 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
     .set('[data-hero-stage="outro"]', { autoAlpha: 1 }, 7.7)
     .fromTo('[data-hero="outro"]', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.15, duration: 0.8 }, 7.7)
     .to({}, { duration: 0.4 }, 9.6); // brief hold before the pin releases
+
+  // Hand-off into Chapter 02: as Identity rises, the 3D world recedes —
+  // the backdrop dims and pulls back, the core light lowers.
+  const next = document.getElementById("identity");
+  if (next) {
+    gsap
+      .timeline({ defaults: { ease: EASE.scrub }, scrollTrigger: { trigger: next, start: "top bottom", end: "top 15%", scrub: true } })
+      .to('[data-hero="scene"]', { autoAlpha: 0, scale: 0.92, yPercent: -6, duration: 1 }, 0)
+      .to('[data-hero-stage="outro"]', { autoAlpha: 0, duration: 0.5 }, 0)
+      .to(heroState, { glow: 0.3, dust: 0.4, duration: 1 }, 0);
+  }
 }
 
 function buildMobile(root: HTMLElement) {

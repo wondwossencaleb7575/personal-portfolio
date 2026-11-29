@@ -10,6 +10,29 @@ interface ScrollToOptions {
   updateHash?: boolean;
 }
 
+/**
+ * Resolvers let components with non-linear layouts (a pinned horizontal
+ * track) say where the page must scroll to reveal one of their elements.
+ * Return a page y, or null to fall back to the element's own position.
+ */
+type ScrollResolver = (el: HTMLElement) => number | null;
+const resolvers = new Set<ScrollResolver>();
+
+export function registerScrollResolver(resolver: ScrollResolver): () => void {
+  resolvers.add(resolver);
+  return () => {
+    resolvers.delete(resolver);
+  };
+}
+
+function resolvedY(el: HTMLElement): number | null {
+  for (const resolver of resolvers) {
+    const y = resolver(el);
+    if (y !== null) return y;
+  }
+  return null;
+}
+
 const easeInOutQuart = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
 function focusTarget(el: HTMLElement) {
@@ -50,13 +73,14 @@ export function scrollToTarget(
   };
 
   const lenis = getLenis();
+  const custom = resolvedY(el);
+  const top = custom ?? el.getBoundingClientRect().top + window.scrollY;
   if (lenis) {
     // Duration scales gently with distance so long jumps don't feel abrupt.
-    const distance = Math.abs(el.getBoundingClientRect().top);
+    const distance = Math.abs(top - window.scrollY);
     const duration = immediate ? 0 : Math.min(2.4, 0.9 + distance / 4000);
-    lenis.scrollTo(el, { immediate, force: true, duration, easing: easeInOutQuart, onComplete: done });
+    lenis.scrollTo(top, { immediate, force: true, duration, easing: easeInOutQuart, onComplete: done });
   } else {
-    const top = el.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top, behavior: immediate || prefersReducedMotion() ? "auto" : "smooth" });
     done();
   }

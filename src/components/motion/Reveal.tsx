@@ -5,7 +5,7 @@ import { useMotion, type MotionContext } from "@/hooks/useMotion";
 import { gsap } from "@/lib/animations/gsap";
 import { DURATION, STAGGER } from "@/lib/animations/tokens";
 
-type RevealVariant = "up" | "fade" | "stagger";
+type RevealVariant = "up" | "fade" | "stagger" | "lines";
 
 interface RevealProps {
   as?: ElementType;
@@ -18,8 +18,12 @@ interface RevealProps {
 
 /**
  * Plays a one-time entrance when the element scrolls into view.
- * `stagger` animates the direct children in sequence. Content is fully
- * visible without JavaScript and under reduced motion.
+ * - `up` / `fade`: the element itself.
+ * - `stagger`: its direct children in sequence.
+ * - `lines`: the site's signature heading entrance — every `[data-line]`
+ *   rises out of its `.line-mask`, `[data-rule]` draws from the left and
+ *   `[data-fade]` elements follow.
+ * Content is fully visible without JavaScript and under reduced motion.
  */
 export function Reveal({ as: Tag = "div", variant = "up", delay = 0, className, children }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
@@ -27,6 +31,14 @@ export function Reveal({ as: Tag = "div", variant = "up", delay = 0, className, 
   const setup = useCallback(
     ({ root, conditions }: MotionContext) => {
       if (!conditions.motion) return;
+      if (variant === "lines") {
+        gsap
+          .timeline({ delay, scrollTrigger: { trigger: root, start: "top 82%", once: true } })
+          .from(root.querySelectorAll("[data-line]"), { yPercent: 112, duration: DURATION.cinematic, stagger: STAGGER.lines })
+          .from(root.querySelectorAll("[data-rule]"), { scaleX: 0, transformOrigin: "0% 50%", duration: DURATION.slow }, 0.1)
+          .from(root.querySelectorAll("[data-fade]"), { autoAlpha: 0, y: 16, duration: DURATION.slow, stagger: STAGGER.items }, 0.35);
+        return;
+      }
       const targets = variant === "stagger" ? root.children : root;
       gsap.from(targets, {
         autoAlpha: 0,
