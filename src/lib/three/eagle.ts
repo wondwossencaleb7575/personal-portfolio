@@ -25,13 +25,17 @@ interface EagleVideo {
 
 export const EAGLE = {
   video: {
-    large: { webm: "/hero/eagle/flight-large.webm", mp4: "/hero/eagle/flight-large.mp4", frame: { width: 768, height: 512 } },
-    small: { webm: "/hero/eagle/flight-small.webm", mp4: "/hero/eagle/flight-small.mp4", frame: { width: 480, height: 320 } },
+    large: { webm: "/hero/eagle/flight-large.webm", mp4: "/hero/eagle/flight-large.mp4", frame: { width: 896, height: 512 } },
+    small: { webm: "/hero/eagle/flight-small.webm", mp4: "/hero/eagle/flight-small.mp4", frame: { width: 672, height: 384 } },
   } satisfies Record<"large" | "small", EagleVideo>,
   /** A single frame with real alpha: reduced motion, blocked autoplay, slow networks. */
-  still: { src: "/hero/eagle/still.webp", width: 768, height: 512 },
-  /** World-space height of the eagle's frame (the bird itself fills about 80% of it). */
-  worldHeight: 2.7,
+  still: { src: "/hero/eagle/still.webp", width: 896, height: 512 },
+  /**
+   * World-space height of the eagle's frame (the bird fills about 89% of its width).
+   * Kept modest on purpose: the source is 720p, so the bird is never blown up far
+   * beyond its real pixels.
+   */
+  worldHeight: 2.2,
 } as const;
 
 /**
@@ -106,13 +110,21 @@ const fragmentShader = /* glsl */ `
     return t.rgb * t.a;
   }
 
+  // Gentle unsharp mask: restores some of the feather detail lost to the
+  // source's compression. Applied only inside the bird (no halo at the edge).
+  vec3 sharpened(vec2 uv, float a) {
+    vec3 c = colour(uv);
+    vec3 around = (colour(uv + vec2(uTexel.x, 0.0)) + colour(uv - vec2(uTexel.x, 0.0)) + colour(uv + vec2(0.0, uTexel.y)) + colour(uv - vec2(0.0, uTexel.y))) * 0.25;
+    return max(c + (c - around) * 0.55 * smoothstep(0.9, 1.0, a), vec3(0.0));
+  }
+
   vec3 srgbToLinear(vec3 c) {
     return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
   }
 
   void main() {
     float a = matte(vUv);
-    vec3 col = srgbToLinear(colour(vUv));
+    vec3 col = srgbToLinear(sharpened(vUv, a));
 
     // Grade the overcast daylight footage into the night scene: a touch more
     // contrast, lower exposure, the white head and beak kept natural, only the
@@ -161,7 +173,7 @@ export function createEagleMaterial(): ShaderMaterial & { uniforms: EagleUniform
   const uniforms: EagleUniforms = {
     uMap: { value: null },
     uStacked: { value: 0 },
-    uTexel: { value: new Vector2(1 / 768, 1 / 512) },
+    uTexel: { value: new Vector2(1 / 896, 1 / 512) },
     uReveal: { value: 0 },
     uKey: { value: 1 },
     uRim: { value: 1 },

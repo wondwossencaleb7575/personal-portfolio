@@ -207,7 +207,8 @@ export function HeroEagle({ quality, animate, playing, onReady }: HeroEagleProps
       heroFocus.z = g.position.z;
     }
 
-    const fade = 1 - smoothstep(0.8, 0.97, approach);
+    // Fades before it gets huge: the footage can't hold detail that close.
+    const fade = 1 - smoothstep(0.62, 0.9, approach);
     const u = (bird.current?.material as { uniforms?: EagleUniforms } | undefined)?.uniforms;
     if (u) {
       u.uReveal.value = reveal;

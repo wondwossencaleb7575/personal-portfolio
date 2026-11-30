@@ -36,8 +36,10 @@ import numpy as np
 from PIL import Image
 from pymatting import estimate_foreground_ml
 
-LARGE = (768, 512)
-SMALL = (480, 320)
+# Frames are sized so the bird is kept at its native resolution (never scaled down,
+# never up): the source is 720p and soft, so every pixel of it counts.
+LARGE = (896, 512)
+SMALL = (672, 384)
 MARGIN = 28  # px of empty space kept around the bird in the large frame (room for the rim light)
 SEAM = 10  # frames cross-faded at the loop seam
 FPS = 30
@@ -135,7 +137,7 @@ def main():
     boxes = np.array(boxes)
     left, right, top, bottom = boxes[:, 0].min(), boxes[:, 1].max(), boxes[:, 2].min(), boxes[:, 3].max()
     W, H = LARGE
-    fit = min((W - 2 * MARGIN) / (right - left), (H - 2 * MARGIN) / (bottom - top), 1.15)
+    fit = min((W - 2 * MARGIN) / (right - left), (H - 2 * MARGIN) / (bottom - top), 1.0)
     centre_x, centre_y = (left + right) / 2, (top + bottom) / 2
     print(f"fit scale {fit:.3f}; union {right - left:.0f}x{bottom - top:.0f}px")
 
@@ -175,8 +177,8 @@ def main():
     for name, (fw, fh) in (("large", LARGE), ("small", SMALL)):
         scale = f"scale={fw}:{fh * 2}:flags=lanczos"
         src = ["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(work, "%04d.png"), "-vf", scale, "-an"]
-        subprocess.run(src + ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "33", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-pix_fmt", "yuv420p", os.path.join(args.out, f"flight-{name}.webm")], check=True)
-        subprocess.run(src + ["-c:v", "libx264", "-preset", "slow", "-crf", "23", "-profile:v", "main", "-pix_fmt", "yuv420p", "-movflags", "+faststart", os.path.join(args.out, f"flight-{name}.mp4")], check=True)
+        subprocess.run(src + ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "25", "-row-mt", "1", "-deadline", "good", "-cpu-used", "1", "-pix_fmt", "yuv420p", os.path.join(args.out, f"flight-{name}.webm")], check=True)
+        subprocess.run(src + ["-c:v", "libx264", "-preset", "slow", "-crf", "19", "-profile:v", "main", "-pix_fmt", "yuv420p", "-movflags", "+faststart", os.path.join(args.out, f"flight-{name}.mp4")], check=True)
 
     # 5. Still (straight colour + real alpha).
     colour, alpha = placed[args.still]

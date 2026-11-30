@@ -23,9 +23,13 @@ eagle's wing motion is the bird's own; the depth, light and camera are 3D.
   - the loop made seamless with a 10-frame cross-fade.
 - **Delivery format: "stacked alpha" video.** The colour frame sits on top and its matte underneath, so ordinary
   VP9 WebM and H.264 MP4 work in every browser with no alpha codec.
-  - Large (768×512 eagle frame): 345 KB WebM / 271 KB MP4.
-  - Small: 203 KB / 154 KB.
-  - Still: 20 KB.
+  - Large (896×512 eagle frame): 643 KB WebM / 505 KB MP4.
+  - Small (672×384): 444 KB / 334 KB.
+  - Still: 24 KB.
+  - **Sharpness pass:** the bird is kept at its native pixels (never scaled down or up in the files) and encoded at
+    high quality. On screen it is held to a modest size, the closest camera stage pulls back slightly, a gentle unsharp
+    mask runs inside the bird only, and the fly-past fades out before the bird is enlarged far beyond its source
+    pixels.
 - **Rebuilding:** `scripts/eagle/build_eagle_assets.py`. Its header documents the full pipeline. The source video
   isn't in the repository.
 
@@ -87,7 +91,10 @@ iOS/Android/Safari playback haven't been measured.
 - **Cutout model:** ISNet was used for speed. BiRefNet was slightly crisper on the thinnest wingtips (about 45 min
   of processing); rerunning step 2 of the script with it and rebuilding would improve them.
 - **Seam:** a faint cross-fade trace is visible for about ⅓ s at the loop seam.
-- **Resolution:** the eagle's resolution is limited by the source (720p): about 700 px across at most.
+- **Resolution:** the eagle's resolution is limited by the source: 720p at about 0.75 Mbit/s, likely a
+  messaging-app re-encode, giving about 800 px across at most. On 2× (Retina) screens it is still slightly soft at the
+  closest stage. **The original, uncompressed clip (1080p or 4K) would be the biggest improvement**: rerun the
+  script on it, with no code changes needed.
 - **A 2D plane:** the eagle is always seen from the camera's angle of the footage. Camera moves were kept modest so
   this never reads as flat.
 - **Licensing:** the source clip carries a "sasse" watermark. Caleb confirmed the rights; the watermark isn't in any

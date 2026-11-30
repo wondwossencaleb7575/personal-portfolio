@@ -122,7 +122,7 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
   tl.to('[data-hero-stage="identity"]', { opacity: 0, yPercent: -10, duration: 0.8 }, 3.2).to(
     heroState,
     {
-      radius: 5.4,
+      radius: 6.2, // close, but not so close the 720p footage softens
       azimuth: -0.16,
       elevation: 0.02,
       shiftX: 0,
