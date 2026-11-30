@@ -19,7 +19,7 @@ export function Journey() {
       <ChapterHeading
         id="journey"
         lines={["The path", ["so far.", "outline"]]}
-        aside="From a first line of code in Grade 9 to Eagle Labs Academy — the milestones so far, in order."
+        aside="From a first line of code in Grade 9 to teaching at Eagle Labs Academy — the milestones so far, in order, and what is planned next."
       />
 
       <div className="mt-20 grid lg:mt-28 lg:grid-cols-12 lg:gap-10">

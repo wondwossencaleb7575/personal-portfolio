@@ -9,6 +9,16 @@
  */
 export const SHOW_PLACEHOLDERS = false;
 
+/**
+ * Client permission gate for the language-school client project
+ * (./projects). The client's name is deliberately not stored anywhere in
+ * this repository until the school's founder has agreed to public display.
+ * While it is null the site says "a language school" and shows no client
+ * screenshots or branding. Once permission is confirmed, set it to the
+ * school's name.
+ */
+export const CLIENT_NAME: string | null = null;
+
 export interface Placeholder {
   readonly placeholder: true;
   /** What Caleb should add here. */

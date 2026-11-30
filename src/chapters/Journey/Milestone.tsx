@@ -23,11 +23,15 @@ export function Milestone({ milestone, index }: MilestoneProps) {
       data-journey="step"
       data-period={periodText}
       data-title={milestone.title}
+      data-planned={milestone.planned || undefined}
       className="group relative grid gap-4 pb-20 pl-12 last:pb-0 md:pl-16 lg:pb-32"
     >
       <span
         aria-hidden
-        className="absolute top-2 left-[0.3125rem] size-2.75 -translate-x-1/2 rounded-full border border-accent-soft bg-bg transition-colors duration-500 group-data-[active=true]:bg-accent-soft md:left-[0.8125rem]"
+        // A planned step stays hollow (dashed border): it hasn't happened yet.
+        className={`absolute top-2 left-[0.3125rem] size-2.75 -translate-x-1/2 rounded-full border border-accent-soft bg-bg transition-colors duration-500 md:left-[0.8125rem] ${
+          milestone.planned ? "border-dashed" : "group-data-[active=true]:bg-accent-soft"
+        }`}
       />
       <div data-journey-part className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <span className="font-display text-[clamp(3rem,9vw,4.5rem)] leading-none font-medium tracking-[-0.05em] text-accent-soft lg:hidden">

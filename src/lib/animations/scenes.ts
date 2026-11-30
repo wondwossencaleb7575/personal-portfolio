@@ -151,13 +151,23 @@ const journey: MotionSetup = ({ root, conditions }) => {
     },
   );
   steps.forEach((step) => {
-    gsap.from(step.querySelectorAll("[data-journey-part]"), {
-      opacity: 0,
-      y: 28,
-      stagger: STAGGER.items,
-      duration: DURATION.slow,
-      scrollTrigger: { trigger: step, start: "top 78%", once: true },
-    });
+    // fromTo with explicit end values, not from(): the milestone title has a
+    // CSS opacity transition (for desktop dimming), and from() re-reads the
+    // computed opacity on ScrollTrigger refresh — mid-transition that is ~0,
+    // which left every title invisible. clearProps hands opacity back to the
+    // stylesheet afterwards, so the dimming of inactive titles works again.
+    gsap.fromTo(
+      step.querySelectorAll("[data-journey-part]"),
+      { opacity: 0, y: 28 },
+      {
+        opacity: 1,
+        y: 0,
+        stagger: STAGGER.items,
+        duration: DURATION.slow,
+        clearProps: "opacity,transform,translate",
+        scrollTrigger: { trigger: step, start: "top 78%", once: true },
+      },
+    );
   });
 
   return () => steps.forEach((step) => delete step.dataset.active);

@@ -31,6 +31,7 @@ export const skillGroups: readonly SkillGroup[] = [
     title: "Languages & the web",
     skills: [
       { id: "python", name: "Python", note: "The first language — scripts, teaching and the Academy's playground." },
+      { id: "html-css", name: "HTML & CSS", note: "Where it started — page structure, layout and responsive design." },
       { id: "javascript", name: "JavaScript & TypeScript", note: "Interactive front ends and Node.js services." },
       { id: "fullstack", name: "Full-stack web development", note: "From the page a visitor sees to the database behind it." },
     ],
@@ -62,9 +63,21 @@ export const skillGroups: readonly SkillGroup[] = [
     id: "share",
     verb: "Share",
     title: "Teaching",
-    skills: [{ id: "teaching", name: "Teaching", note: "Helping beginners write their first real programs." }],
+    skills: [
+      {
+        id: "teaching",
+        name: "Teaching",
+        note: "Taught Python to six students through Eagle Labs Academy — helping beginners write their first real programs.",
+      },
+    ],
   },
 ];
+
+/**
+ * How long Caleb has been learning and building with these (update brief).
+ * Self-directed — not a qualification, a percentage or employment.
+ */
+export const experienceNote = "About three years of learning and building with HTML, CSS, JavaScript and Python.";
 
 /** Current learning interests (content brief) — in progress, not qualifications. */
 export const learningNow = ["AI Engineering", "Prompt Engineering"] as const;

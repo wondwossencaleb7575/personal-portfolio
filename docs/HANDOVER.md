@@ -92,10 +92,12 @@ Push to `main` and Vercel builds and deploys automatically. Pushes to other bran
 | --- | --- |
 | Name, roles, company, philosophy, hero headline | `profile.ts` (`profile`) |
 | Identity chapter: headline, Caleb's intro, portrait, facts | `profile.ts` (`identityContent`) |
-| Milestones and dates | `journey.ts` |
+| Milestones and dates (`planned: true` = not happened yet, no date) | `journey.ts` |
 | Projects: text, features, stack, images, links | `projects.ts` |
-| Skills, groups, "Learning now" | `skills.ts` |
-| Eagle Labs: statement, long-term goal, directions | `eagleLabs.ts` |
+| Skills, groups, "Learning now", the "about three years" note | `skills.ts` |
+| Eagle Labs: statement, long-term goal, directions (`activities` done, `planned` not started) | `eagleLabs.ts` |
+| Teaching gallery: Caleb's statement, classroom photos | `gallery.ts` |
+| Client name for the language-school project (`CLIENT_NAME`, `null` until approved) | `site.ts` |
 | Principles, threads, interests, personal note | `beyond.ts` |
 | Email and social links, closing line | `socials.ts` |
 | Chapter names, menu summaries | `navigation.ts` |
@@ -116,13 +118,21 @@ Push to `main` and Vercel builds and deploys automatically. Pushes to other bran
 | --- | --- | --- |
 | Portrait | `public/identity/caleb-wondwossen.webp` | 1200×1500 (4:5), metadata stripped. Replace the file; update `alt` and size in `profile.ts`. |
 | Project screenshots | `public/work/<project-slug>/N.webp` | Add files and list them in `projects.ts` (`images`: `src`, `width`, `height`, `alt`). |
-| **Academy screenshots** | `public/work/academy/` | In `projects.ts`, replace `placeholder("Academy screenshots …")` with real image entries. |
+| Academy screenshots | `public/work/academy/` | `1.webp` is the landing page. More: replace the remaining `placeholder("More Academy screenshots …")`. |
+| Language-school client screenshots | `public/work/language-school-learning-system/` | **Only with the client's permission.** Replace the placeholder in `projects.ts`; remove anything confidential first. |
+| Teaching gallery photos | `public/academy/gallery/` | WebP, about 1600px wide, 4:3 crop. Replace a `placeholder(…)` slot in `gallery.ts` with `{ src, width, height, alt, caption, kind }`. |
 | Eagle Labs logo | (not supplied yet) | The site uses typographic wordmarks. A logo would go in `public/brand/`, used in Vision and the footer. |
 | Favicon, app icons | `src/app/favicon.ico`, `icon.svg`, `apple-icon.png` | The "C." monogram. Replace the files to change them. |
 | Share image | `src/app/opengraph-image.jpg` (+ `.alt.txt`) | 1200×630 |
 | 3D fallback posters | `public/hero/origin-{desktop,mobile}.webp` | Re-render if the 3D object changes (see `docs/PHASE2_REPORT.md`) |
 
-**Privacy:** don't add photos where students' faces are visible. Two HUMS screenshots were removed for this reason.
+**Privacy:**
+- Don't add photos where students' faces are visible unless Caleb has their permission (from parents or guardians for
+  minors). Two HUMS screenshots were removed for this reason; the classroom photo shows students from behind.
+- Blur names, file paths, accounts and private records on screens before adding a file. The projector photo's Windows
+  user name is blurred.
+- Crop browser tabs and address bars out of screen recordings.
+- The client's name, branding and screenshots appear only after the founder agrees: set `CLIENT_NAME` in `site.ts`.
 Images go through `next/image`; WebP is preferred.
 
 ## G. Maintenance
@@ -177,7 +187,10 @@ The same pattern runs `phase2`–`phase5`; `tests/a11y.axe.mjs` takes the URL on
 
 - **Open content:**
   - the exact year Caleb was in Grade 9;
-  - Academy screenshots;
+  - more Academy screenshots (one is live);
+  - client permission for the language-school project: name, branding, screenshots;
+  - dates for the planned Python Programming and AI Prompt Engineering courses;
+  - more teaching photos (two are live);
   - Caleb's personal philosophy (the "In his words" section appears automatically once added);
   - an Eagle Labs logo (optional).
 - **Unverified from the build environment:** real devices (iOS Safari, Android, Firefox) and real-GPU frame rates;

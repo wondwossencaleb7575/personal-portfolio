@@ -4,6 +4,7 @@ import { SplitReveal } from "@/components/motion/SplitReveal";
 import { eagleLabs } from "@/data/eagleLabs";
 import { chapterHeadingId } from "@/data/navigation";
 import { getProject } from "@/data/projects";
+import { TeachingGallery } from "./TeachingGallery";
 
 const depths = [0.6, 1.2, 0.9];
 const indents = ["md:pl-0", "md:pl-[16%]", "md:pl-[32%]"];
@@ -11,7 +12,8 @@ const indents = ["md:pl-0", "md:pl-[16%]", "md:pl-[32%]"];
 /**
  * 06 — The Vision. Eagle Labs: the wordmark and philosophy at full scale,
  * the statement and long-term aim, then the three directions — each tied
- * back to Caleb's own projects. The page deepens to navy while it is on
+ * back to Caleb's own projects, with planned work marked as planned — and
+ * the Academy's teaching gallery. The page deepens to navy while it is on
  * screen (scene `vision`), so the company reads as its own world inside
  * the personal story.
  */
@@ -113,11 +115,28 @@ export function Vision() {
                     ))}
                   </ul>
                 )}
+                {direction.planned.length > 0 && (
+                  <div className="mt-4">
+                    <p className="label mb-2 text-accent-soft">Planned — not started yet</p>
+                    <ul className="grid gap-2">
+                      {direction.planned.map((item) => (
+                        <li key={item} className="flex gap-2 text-sm text-muted">
+                          <span aria-hidden className="text-accent-soft">
+                            ○
+                          </span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </li>
           ))}
         </ol>
       </div>
+
+      <TeachingGallery />
     </ChapterWrapper>
   );
 }

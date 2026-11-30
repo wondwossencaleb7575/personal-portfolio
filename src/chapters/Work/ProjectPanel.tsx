@@ -45,6 +45,11 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
             <h3 id={`project-${project.slug}-title`} className="text-title">
               {project.title}
             </h3>
+            {project.engagement && (
+              <p className="label text-accent-soft">
+                {project.engagement.kind} · Role: {project.engagement.role}
+              </p>
+            )}
             <p className="label mt-auto text-text">
               <span aria-hidden className="mr-2 inline-block size-1.5 rounded-full bg-accent-soft align-middle" />
               {project.status}
@@ -52,13 +57,25 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
           </div>
           <div className="flex flex-col gap-5 lg:col-span-7">
             <p className="text-muted">{project.summary}</p>
-            <ul className="flex flex-wrap gap-2" aria-label="Technologies">
-              {project.stack.map((tech) => (
-                <li key={tech} className="label rounded-full border border-line px-3 py-1">
-                  {tech}
-                </li>
-              ))}
-            </ul>
+            {project.stack.length > 0 ? (
+              <ul className="flex flex-wrap gap-2" aria-label="Technologies">
+                {project.stack.map((tech) => (
+                  <li key={tech} className="label rounded-full border border-line px-3 py-1">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              project.engagement && (
+                <ul className="flex flex-wrap gap-2" aria-label="How it is built">
+                  {project.engagement.notes.map((note) => (
+                    <li key={note} className="label rounded-full border border-line px-3 py-1">
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              )
+            )}
             <div className="mt-auto">
               <ProjectDetails slug={project.slug} title={project.title}>
                 <ProjectDetailsContent project={project} />

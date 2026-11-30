@@ -14,7 +14,9 @@ interface SkillMatrixProps {
  * same data becomes a list of project chips per capability — no sideways
  * scrolling.
  */
-export function SkillMatrix({ groups, projects }: SkillMatrixProps) {
+export function SkillMatrix({ groups, projects: allProjects }: SkillMatrixProps) {
+  // A project with no confirmed skills yet (e.g. client work in development) gets no empty column.
+  const projects = allProjects.filter((p) => p.skills.length > 0);
   const rows = groups.flatMap((group) => group.skills.map((skill) => ({ ...skill, verb: group.verb })));
   const usedBy = (skillId: string) => projects.filter((p) => p.skills.includes(skillId));
   const unshown = rows.filter((row) => usedBy(row.id).length === 0 && !row.evidence).map((row) => row.name);

@@ -4,7 +4,8 @@
  * the long-term ambition: Caleb's content brief — presented as a goal, never
  * as a position already reached. No size, revenue, customers, staff or
  * partnerships are stated. `work` links Caleb's projects (./projects slugs);
- * `activities` lists verified work that is not a software product.
+ * `activities` lists verified work that is not a software product;
+ * `planned` lists work that has not started yet (shown as "Planned").
  */
 export const eagleLabs = {
   name: "Eagle Labs",
@@ -23,15 +24,17 @@ export const eagleLabs = {
       name: "Education",
       line: "Teaching people to build — and building the tools they learn with.",
       work: ["academy", "beginner-python"],
-      activities: ["Teaching classes through Eagle Labs Academy"],
+      activities: ["Taught Python programming to six students through Eagle Labs Academy"],
+      planned: ["A Python Programming course"],
     },
     {
       id: "software",
       index: "02",
       name: "Software development",
       line: "Useful products for real institutions and businesses.",
-      work: ["exam-portal", "hums-website", "bethel-bot"],
+      work: ["exam-portal", "hums-website", "language-school-learning-system", "bethel-bot"],
       activities: [],
+      planned: [],
     },
     {
       id: "ai",
@@ -43,6 +46,7 @@ export const eagleLabs = {
         "Teaching AI-related classes at Eagle Labs Academy, using Claude as a teaching tool",
         "Currently learning AI engineering and prompt engineering",
       ],
+      planned: ["An AI Prompt Engineering course"],
     },
   ],
 } as const;

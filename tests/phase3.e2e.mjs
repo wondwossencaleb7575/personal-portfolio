@@ -58,10 +58,28 @@ const common = async (page) =>
     // Public launch: SHOW_PLACEHOLDERS is false — no internal "+ Add" chips; pending items read honestly.
     const pending = await page.evaluate(() => ({
       chips: document.querySelectorAll("[data-placeholder]").length,
-      academy: document.querySelector("#project-academy")?.textContent.includes("Screenshots coming soon"),
+      academyShot: !!document.querySelector("#project-academy img[src*='academy']"),
+      client: document.querySelector("#project-language-school-learning-system")?.textContent.includes("Screenshots coming soon"),
+      clientGeneric: /for a language school,/.test(document.querySelector("#project-language-school-learning-system")?.textContent ?? ""),
       emptyWords: [...document.querySelectorAll("#beyond .label")].some((l) => l.textContent === "In his words"),
     }));
-    check("content: no '+ Add' chips publicly; Academy says 'Screenshots coming soon'; no empty sections", pending.chips === 0 && pending.academy && !pending.emptyWords, JSON.stringify(pending));
+    check(
+      "content: no '+ Add' chips publicly; Academy shows its real screenshot; client project says 'Screenshots coming soon' and names the client generically until approved; no empty sections",
+      pending.chips === 0 && pending.academyShot && pending.client && pending.clientGeneric && !pending.emptyWords,
+      JSON.stringify(pending),
+    );
+    // Regression: milestone titles must end visible after their entrance (a CSS opacity transition once froze them at 0).
+    const titles = await page.evaluate(async () => {
+      const list = document.querySelector('[data-journey="list"]');
+      const top = list.getBoundingClientRect().top + scrollY - 600;
+      for (let y = top; y < top + list.offsetHeight + 900; y += 150) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      await new Promise((r) => setTimeout(r, 2500));
+      return [...document.querySelectorAll('[data-journey="step"] h3')].map((h) => Number(getComputedStyle(h).opacity));
+    });
+    check("journey: every milestone title visible after its entrance (incl. the planned step)", titles.length === 5 && titles.every((o) => o >= 0.5), JSON.stringify(titles));
     const portrait = await page.evaluate(() => {
       const img = document.querySelector('[data-identity="portrait"] img');
       return img ? { alt: img.alt, src: img.currentSrc.includes("caleb-wondwossen") } : null;
@@ -160,7 +178,7 @@ const common = async (page) =>
       rows: document.querySelectorAll("#arsenal tbody tr").length,
       marks: document.querySelectorAll("#arsenal tbody .sr-only").length,
     }));
-    check("arsenal: evidence matrix shown (8 capabilities, no ratings)", arsenal.table === "table" && arsenal.rows === 8, JSON.stringify(arsenal));
+    check("arsenal: evidence matrix shown (9 capabilities, no ratings)", arsenal.table === "table" && arsenal.rows === 9, JSON.stringify(arsenal));
 
     // Vision tone shift.
     await scrollTo(page, (await topOf(page, "#vision")) + vh * 0.9, 1500);

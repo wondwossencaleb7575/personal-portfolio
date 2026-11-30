@@ -9,9 +9,13 @@
  *   package.json (Exam-portal, eagle-labs-academy).
  * - "Developed for HUMS": stated by Caleb in the Phase 3 brief.
  * - Repository links: confirmed public by Caleb (content brief).
+ * - Later screenshots (Academy landing, Exam Portal for HUMS, HUMS programs)
+ *   and the language-school client project: Caleb's portfolio update brief.
+ *   The HUMS frame comes from Caleb's screen recording, with the browser
+ *   tabs and address bar cropped off.
  * No statistics, clients, testimonials, outcomes or URLs are invented.
  */
-import { placeholder, type Editable } from "./site";
+import { CLIENT_NAME, placeholder, type Editable } from "./site";
 
 export type ProjectStatus = "In progress" | "In development" | "Course" | "Built";
 
@@ -20,6 +24,14 @@ export interface ProjectImage {
   width: number;
   height: number;
   alt: string;
+}
+
+/** Work done for someone else, stated exactly as Caleb describes it. */
+export interface Engagement {
+  kind: "Client project";
+  role: string;
+  /** Short verified facts about how the work is done, e.g. "Built from scratch". */
+  notes: readonly string[];
 }
 
 export interface ProjectLink {
@@ -36,11 +48,13 @@ export interface Project {
   summary: string;
   /** Who it is for / context, when verified. */
   context?: string;
-  /** Verified capabilities, shown in the detail view. */
+  /** Present for client work: labels it as such and states Caleb's role. */
+  engagement?: Engagement;
+  /** Verified capabilities, shown in the detail view. Empty hides the section. */
   features: readonly string[];
-  /** Verified technologies only. Empty means "not yet confirmed". */
+  /** Verified technologies only. Empty means "not yet confirmed" (section hidden). */
   stack: readonly string[];
-  /** Skill ids (./skills) this project demonstrates — drives the Arsenal matrix. */
+  /** Skill ids (./skills) this project demonstrates — drives the Arsenal matrix. Empty: no column there. */
   skills: readonly string[];
   /** Real images Caleb has published, or a placeholder for one. */
   images: readonly Editable<ProjectImage>[];
@@ -67,7 +81,10 @@ export const projects: readonly Project[] = [
     ],
     stack: ["Node.js", "Express", "PostgreSQL (Supabase)", "KaTeX"],
     skills: ["fullstack", "javascript"],
-    images: [{ src: "/work/exam-portal/1.webp", width: 1100, height: 534, alt: "Sign-in page of the Math Exam Portal" }],
+    images: [
+      { src: "/work/exam-portal/2.webp", width: 1100, height: 562, alt: "Landing page of the Eagle Labs Exam Portal for HUMS, with a Sign in button" },
+      { src: "/work/exam-portal/1.webp", width: 1100, height: 534, alt: "Sign-in page of the Math Exam Portal" },
+    ],
     links: [{ label: "Source on GitHub", href: "https://github.com/wondwossencaleb7575/Exam-portal" }],
     tone: "blue",
   },
@@ -78,7 +95,7 @@ export const projects: readonly Project[] = [
     status: "In development",
     summary:
       "The platform for the Eagle Labs Academy vision: a public course catalogue and enrolment, plus a learning area with lessons, progress, assignments and certificates.",
-    context: "The education direction of Eagle Labs. Not live yet — screenshots will follow once it launches.",
+    context: "The education direction of Eagle Labs. In development — the screenshot shows the platform's landing page.",
     features: [
       "Database-driven course catalogue and enrolment applications",
       "Student, instructor and administration areas",
@@ -89,7 +106,15 @@ export const projects: readonly Project[] = [
     ],
     stack: ["Node.js", "Express", "EJS", "PostgreSQL (Supabase)"],
     skills: ["fullstack", "javascript", "python", "teaching"],
-    images: [placeholder("Academy screenshots — supplied once the platform is live")],
+    images: [
+      {
+        src: "/work/academy/1.webp",
+        width: 1100,
+        height: 551,
+        alt: "Eagle Labs Academy landing page: “Practical tech skills, taught by builders.” beside a list of programs",
+      },
+      placeholder("More Academy screenshots (lessons, dashboard) — public/work/academy/2.webp …"),
+    ],
     links: [{ label: "Source on GitHub", href: "https://github.com/wondwossencaleb7575/eagle-labs-academy" }],
     tone: "ice",
   },
@@ -103,13 +128,37 @@ export const projects: readonly Project[] = [
     context: "Built for Haramaya University Model School (HUMS).",
     features: ["Home, about, academics, staff, news and contact pages", "Responsive layout for phones and desktops"],
     stack: ["HTML", "CSS", "JavaScript"],
-    skills: ["fullstack", "javascript", "creative"],
+    skills: ["fullstack", "javascript", "html-css", "creative"],
     images: [
       { src: "/work/hums-website/1.webp", width: 1100, height: 529, alt: "HUMS website home page: Excellence in Education" },
       { src: "/work/hums-website/4.webp", width: 1100, height: 529, alt: "HUMS website core programs section" },
+      { src: "/work/hums-website/6.webp", width: 1100, height: 528, alt: "HUMS academics page: Daycare, Kindergarten, Grades 1–6 and Grades 7–12 program cards" },
     ],
     links: [],
     tone: "navy",
+  },
+  {
+    // Client project (Caleb's update brief). In development — never described
+    // as completed or deployed. No stack, features, results or testimonials
+    // are stated until Caleb confirms them. The client's name, branding and
+    // screenshots stay off the public site until CLIENT_NAME is set (./site).
+    slug: "language-school-learning-system",
+    title: CLIENT_NAME ? `${CLIENT_NAME} Learning System` : "Language School Learning System",
+    category: "Client project — Education technology",
+    status: "In development",
+    summary: `Currently developing a custom learning system from scratch for ${CLIENT_NAME ?? "a language school"}, working directly with the school's founder to create a digital learning solution tailored to the school's needs.`,
+    context: "Education Technology / Custom Software Development. In development — not yet completed or deployed.",
+    engagement: {
+      kind: "Client project",
+      role: "Developer",
+      notes: ["Built entirely from scratch", "Working directly with the school's founder"],
+    },
+    features: [],
+    stack: [],
+    skills: [],
+    images: [placeholder("Learning system screenshots — only with the client's permission (public/work/language-school-learning-system/1.webp)")],
+    links: [],
+    tone: "ice",
   },
   {
     slug: "bethel-bot",

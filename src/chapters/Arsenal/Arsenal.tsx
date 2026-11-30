@@ -2,7 +2,7 @@ import { ChapterHeading } from "@/components/layout/ChapterHeading";
 import { ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { Reveal } from "@/components/motion/Reveal";
 import { projects } from "@/data/projects";
-import { learningNow, skillGroups } from "@/data/skills";
+import { experienceNote, learningNow, skillGroups } from "@/data/skills";
 import { SkillMatrix } from "./SkillMatrix";
 
 /**
@@ -16,7 +16,7 @@ export function Arsenal() {
       <ChapterHeading
         id="arsenal"
         lines={["Tools of", ["the craft.", "outline"]]}
-        aside="What Caleb works with — each capability shown alongside the projects that use it. Practical, honest, and still growing."
+        aside={`${experienceNote} Each capability is shown alongside the projects that use it — practical, honest, and still growing.`}
       />
 
       <Reveal as="div" variant="stagger" className="mt-20 grid gap-px border border-line bg-line md:grid-cols-2 lg:mt-28 lg:grid-cols-4">
