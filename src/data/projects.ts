@@ -3,7 +3,8 @@
  *
  * Verified sources only:
  * - Descriptions and images: Caleb's published Eagle Labs site
- *   (images extracted from it into public/work/<slug>/).
+ *   (images extracted from it into public/work/<slug>/). Screenshots that
+ *   show students' faces are deliberately not used (child privacy).
  * - Technologies and features: each project's own repository README /
  *   package.json (Exam-portal, eagle-labs-academy).
  * - "Developed for HUMS": stated by Caleb in the Phase 3 brief.
@@ -105,8 +106,6 @@ export const projects: readonly Project[] = [
     skills: ["fullstack", "javascript", "creative"],
     images: [
       { src: "/work/hums-website/1.webp", width: 1100, height: 529, alt: "HUMS website home page: Excellence in Education" },
-      { src: "/work/hums-website/2.webp", width: 1100, height: 529, alt: "HUMS website school community gallery" },
-      { src: "/work/hums-website/3.webp", width: 1100, height: 529, alt: "HUMS website news cards" },
       { src: "/work/hums-website/4.webp", width: 1100, height: 529, alt: "HUMS website core programs section" },
     ],
     links: [],

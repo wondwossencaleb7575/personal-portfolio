@@ -55,12 +55,13 @@ const common = async (page) =>
     const info = await common(page);
     check("desktop: all 8 chapters have their heading", info.headings);
     check("desktop: 3 pins (hero, identity, work), one Lenis", info.pins === 3 && info.lenisRoots === 1, JSON.stringify(info));
-    const hints = await page.evaluate(() => [...document.querySelectorAll("[data-placeholder]")].map((p) => p.textContent));
-    check(
-      "desktop: only the 3 open items remain placeholders (Grade 9 year, Academy screenshots, philosophy)",
-      info.placeholders === 3 && hints.some((h) => /Grade 9/.test(h)) && hints.some((h) => /Academy screenshots/.test(h)) && hints.some((h) => /philosophy/.test(h)),
-      JSON.stringify(hints),
-    );
+    // Public launch: SHOW_PLACEHOLDERS is false — no internal "+ Add" chips; pending items read honestly.
+    const pending = await page.evaluate(() => ({
+      chips: document.querySelectorAll("[data-placeholder]").length,
+      academy: document.querySelector("#project-academy")?.textContent.includes("Screenshots coming soon"),
+      emptyWords: [...document.querySelectorAll("#beyond .label")].some((l) => l.textContent === "In his words"),
+    }));
+    check("content: no '+ Add' chips publicly; Academy says 'Screenshots coming soon'; no empty sections", pending.chips === 0 && pending.academy && !pending.emptyWords, JSON.stringify(pending));
     const portrait = await page.evaluate(() => {
       const img = document.querySelector('[data-identity="portrait"] img');
       return img ? { alt: img.alt, src: img.currentSrc.includes("caleb-wondwossen") } : null;

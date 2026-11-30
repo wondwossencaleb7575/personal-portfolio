@@ -2,6 +2,7 @@ import { Editable } from "@/components/content/Editable";
 import { ChapterLabel, ChapterWrapper } from "@/components/layout/ChapterWrapper";
 import { interests, personalNote, principles, themes } from "@/data/beyond";
 import { chapterHeadingId } from "@/data/navigation";
+import { isPlaceholder, SHOW_PLACEHOLDERS } from "@/data/site";
 
 /**
  * 07 — Beyond the Screen. The quiet chapter: more space, slower motion, no
@@ -55,12 +56,15 @@ export function Beyond() {
         </ul>
       </div>
 
-      <div className="mt-24 grid gap-6 md:grid-cols-12">
-        <p className="label md:col-span-3">In his words</p>
-        <div className="md:col-span-6">
-          <Editable value={personalNote}>{(note) => <p className="text-lead text-text">{note}</p>}</Editable>
+      {/* "In his words" appears once Caleb adds his personal philosophy (data/beyond.ts). */}
+      {(SHOW_PLACEHOLDERS || !isPlaceholder(personalNote)) && (
+        <div className="mt-24 grid gap-6 md:grid-cols-12">
+          <p className="label md:col-span-3">In his words</p>
+          <div className="md:col-span-6">
+            <Editable value={personalNote}>{(note) => <p className="text-lead text-text">{note}</p>}</Editable>
+          </div>
         </div>
-      </div>
+      )}
     </ChapterWrapper>
   );
 }

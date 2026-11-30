@@ -124,9 +124,9 @@ const cursorState = (page) =>
     const cycled = await page.evaluate(() => [...document.querySelectorAll("#project-hums-website [aria-pressed]")].findIndex((b) => b.getAttribute("aria-pressed") === "true"));
     check("project: hovering previews the real screenshots", cycled > 0, `active image index=${cycled}`);
     await page.screenshot({ path: `${out}/p4-work-hover.png` });
-    await page.click("#project-hums-website [aria-label='Show image 4 of 4']");
+    await page.click("#project-hums-website [aria-label='Show image 2 of 2']");
     await wait(300);
-    const picked = await page.evaluate(() => document.querySelector("#project-hums-website [aria-label='Show image 4 of 4']").getAttribute("aria-pressed"));
+    const picked = await page.evaluate(() => document.querySelector("#project-hums-website [aria-label='Show image 2 of 2']").getAttribute("aria-pressed"));
     check("project: dots pick an image (touch/keyboard equivalent)", picked === "true");
     const yBefore = await page.evaluate(() => scrollY);
     await cover.click();
@@ -255,7 +255,7 @@ const cursorState = (page) =>
     await cover.hover();
     await wait(2200);
     const auto = await page.evaluate(() => document.querySelector("#project-hums-website [aria-pressed='true']")?.getAttribute("aria-label"));
-    check("reduced: no auto-cycling previews on hover", auto === "Show image 1 of 4", auto);
+    check("reduced: no auto-cycling previews on hover", auto === "Show image 1 of 2", auto);
     check("reduced: no console errors", errors.length === 0, errors.join(" | "));
     await context.close();
   }

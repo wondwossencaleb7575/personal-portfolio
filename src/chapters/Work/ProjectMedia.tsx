@@ -1,6 +1,6 @@
 import { PlaceholderChip } from "@/components/content/Editable";
 import type { Project, ProjectImage } from "@/data/projects";
-import { isPlaceholder } from "@/data/site";
+import { isPlaceholder, SHOW_PLACEHOLDERS } from "@/data/site";
 import { cn } from "@/lib/utils/cn";
 import { ProjectCoverButton } from "./ProjectCoverButton";
 import { ProjectPreview } from "./ProjectPreview";
@@ -42,7 +42,13 @@ export function ProjectMedia({ project, index, sizes, className }: ProjectMediaP
           <span aria-hidden className="text-outline font-display text-[clamp(5rem,12vw,10rem)] leading-none font-medium tracking-[-0.06em] [-webkit-text-stroke-color:rgb(233_238_247/0.3)]">
             {number}
           </span>
-          <PlaceholderChip hint={cover.hint} className="relative z-10 self-start" />
+          {SHOW_PLACEHOLDERS ? (
+            <PlaceholderChip hint={cover.hint} className="relative z-10 self-start" />
+          ) : (
+            <span className="label relative z-10 self-start rounded-full border border-line-strong bg-bg/70 px-3 py-1 text-text">
+              Screenshots coming soon
+            </span>
+          )}
           <ProjectCoverButton slug={project.slug} title={project.title} />
         </div>
       ) : (

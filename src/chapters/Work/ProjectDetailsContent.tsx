@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { PlaceholderChip } from "@/components/content/Editable";
 import type { Project } from "@/data/projects";
-import { isPlaceholder } from "@/data/site";
+import { isPlaceholder, SHOW_PLACEHOLDERS } from "@/data/site";
 
 /**
  * The detailed project view (rendered inside ProjectDetails' dialog):
@@ -56,7 +56,7 @@ export function ProjectDetailsContent({ project }: { project: Project }) {
           {project.images.map((image, i) =>
             isPlaceholder(image) ? (
               <div key={i} className="flex aspect-video items-center justify-center border border-dashed border-line-strong p-4 sm:col-span-2">
-                <PlaceholderChip hint={image.hint} />
+                {SHOW_PLACEHOLDERS ? <PlaceholderChip hint={image.hint} /> : <span className="label text-text">Screenshots coming soon</span>}
               </div>
             ) : (
               <Image
@@ -73,24 +73,26 @@ export function ProjectDetailsContent({ project }: { project: Project }) {
         </div>
       </section>
 
-      <section aria-labelledby={`${project.slug}-links`} className="grid gap-4">
-        <h3 id={`${project.slug}-links`} className="label">
-          Links
-        </h3>
-        {project.links.length > 0 ? (
-          <ul className="flex flex-wrap gap-3">
-            {project.links.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} target="_blank" rel="noreferrer" className="label text-accent-soft hover:text-text">
-                  {link.label} ↗<span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <PlaceholderChip hint="A live link or repository, once it can be public" className="self-start" />
-        )}
-      </section>
+      {(project.links.length > 0 || SHOW_PLACEHOLDERS) && (
+        <section aria-labelledby={`${project.slug}-links`} className="grid gap-4">
+          <h3 id={`${project.slug}-links`} className="label">
+            Links
+          </h3>
+          {project.links.length > 0 ? (
+            <ul className="flex flex-wrap gap-3">
+              {project.links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} target="_blank" rel="noreferrer" className="label text-accent-soft hover:text-text">
+                    {link.label} ↗<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <PlaceholderChip hint="A live link or repository, once it can be public" className="self-start" />
+          )}
+        </section>
+      )}
     </div>
   );
 }

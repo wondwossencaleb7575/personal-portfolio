@@ -4,9 +4,10 @@
  * Any content Caleb has not supplied yet is written as `placeholder("…")`
  * instead of being invented. While SHOW_PLACEHOLDERS is true, these render
  * as clearly marked "Add: …" chips so they are easy to find and replace;
- * set it to false to hide every unfilled slot before launch.
+ * when false (the public launch setting) every unfilled slot is hidden, or
+ * replaced by honest public wording (e.g. "Screenshots coming soon").
  */
-export const SHOW_PLACEHOLDERS = true;
+export const SHOW_PLACEHOLDERS = false;
 
 export interface Placeholder {
   readonly placeholder: true;
