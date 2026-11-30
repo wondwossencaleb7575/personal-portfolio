@@ -177,7 +177,7 @@ export function HorizontalTrack({ intro, label, children }: HorizontalTrackProps
   return (
     <div
       ref={rootRef}
-      className="group flex flex-col data-[mode=horizontal]:h-svh data-[mode=horizontal]:justify-center data-[mode=horizontal]:overflow-hidden"
+      className="group flex flex-col data-[mode=horizontal]:h-svh data-[mode=horizontal]:justify-[safe_center] data-[mode=horizontal]:overflow-hidden"
     >
       {intro}
       <div ref={viewportRef} className="gutter">
@@ -185,7 +185,7 @@ export function HorizontalTrack({ intro, label, children }: HorizontalTrackProps
           {children}
         </ul>
       </div>
-      <div aria-hidden className="gutter mt-10 hidden group-data-[mode=horizontal]:block">
+      <div aria-hidden className="gutter mt-6 hidden group-data-[mode=horizontal]:block">
         <div className="h-px w-full bg-line">
           <span ref={barRef} className="block h-px w-full origin-left scale-x-0 bg-accent" />
         </div>

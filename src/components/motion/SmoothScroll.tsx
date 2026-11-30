@@ -80,11 +80,28 @@ export function SmoothScroll() {
     // to a stale limit.
     const resizeLenis = () => getLenis()?.resize();
     ScrollTrigger.addEventListener("refresh", resizeLenis);
+    // QA (`?debug3d`): count full ScrollTrigger re-layouts, the costliest load work.
+    const debug = new URLSearchParams(window.location.search).has("debug3d");
+    const countRefresh = () => {
+      const w = window as Window & { __stRefreshes?: number[] };
+      (w.__stRefreshes ??= []).push(Math.round(performance.now()));
+    };
+    if (debug) ScrollTrigger.addEventListener("refresh", countRefresh);
 
-    // Layout settles once web fonts and late assets arrive.
+    // Late font loads (after the preloader's capped wait) change text
+    // metrics: refresh once more if that happens. Window "load" needs no
+    // handler — ScrollTrigger refreshes on load itself, and the preloader
+    // refreshes after fonts + load.
     let cancelled = false;
-    document.fonts?.ready.then(() => !cancelled && refreshScroll());
-    window.addEventListener("load", refreshScroll);
+    let fontsSettled = false;
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    fontsReady.then(() => {
+      fontsSettled = true;
+    });
+    const lateFonts = window.setTimeout(() => {
+      if (fontsSettled) return; // already covered by the preloader's refresh
+      fontsReady.then(() => !cancelled && refreshScroll());
+    }, 2600);
 
     const releaseRestoration = takeOverScrollRestoration();
 
@@ -101,10 +118,11 @@ export function SmoothScroll() {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(lateFonts);
       releaseRestoration();
       ScrollTrigger.removeEventListener("refresh", resizeLenis);
+      ScrollTrigger.removeEventListener("refresh", countRefresh);
       document.removeEventListener("click", onClick);
-      window.removeEventListener("load", refreshScroll);
       reduceQuery.removeEventListener("change", onPreferenceChange);
       tracker.kill();
       stop();

@@ -58,7 +58,7 @@ export function Navbar() {
       // Above the menu overlay so the toggle stays reachable while it is open.
       className="gutter fixed inset-x-0 top-0 z-[calc(var(--z-menu)+1)] flex h-(--nav-height) items-center justify-between bg-linear-to-b from-bg/85 to-transparent"
     >
-      <a href="#arrival" className="group flex items-baseline gap-3" aria-label={`${profile.name} — back to the start`}>
+      <a href="#arrival" className="group flex items-baseline gap-3">
         <span className="font-display text-xl font-medium tracking-tight">
           {profile.firstName}
           <span className="text-accent">.</span>
@@ -66,6 +66,8 @@ export function Navbar() {
         <span className="label hidden transition-colors duration-300 group-hover:text-text sm:inline">
           {profile.company}
         </span>
+        {/* Visible text stays part of the accessible name (WCAG 2.5.3). */}
+        <span className="sr-only"> — {profile.name}, back to the start</span>
       </a>
 
       {/* Phones: compact position marker beside the toggle. */}

@@ -15,16 +15,19 @@ export function Work() {
   const total = String(projects.length).padStart(2, "0");
 
   const intro = (
-    <div className="gutter mb-12 grid gap-6 pt-(--section-pad-y) group-data-[mode=horizontal]:mb-8 group-data-[mode=horizontal]:pt-(--nav-height)">
+    <div className="gutter mb-12 grid gap-6 pt-(--section-pad-y) group-data-[mode=horizontal]:mb-8 group-data-[mode=horizontal]:pt-(--nav-height) [@media(max-height:820px)]:group-data-[mode=horizontal]:mb-5">
       <ChapterHeading
         id="work"
         size="display"
-        className="group-data-[mode=horizontal]:[&_h2]:text-headline"
+        className="group-data-[mode=horizontal]:gap-4 group-data-[mode=horizontal]:[&_h2]:text-[clamp(2rem,3.4vw,3.5rem)]"
         lines={["Selected", ["work.", "outline"]]}
         aside={
           <>
-            <p>Software Caleb has built for schools, learners and businesses — shown with the screenshots he has published.</p>
-            <p aria-hidden className="label mt-6 hidden text-text group-data-[mode=horizontal]:block">
+            {/* On short laptop screens the pinned showcase needs the room: visually hidden there, still read out. */}
+            <p className="[@media(max-height:760px)]:group-data-[mode=horizontal]:sr-only">
+              Software Caleb has built for schools, learners and businesses — shown with the screenshots he has published.
+            </p>
+            <p aria-hidden className="label mt-6 hidden text-text group-data-[mode=horizontal]:block [@media(max-height:760px)]:mt-0">
               <span data-counter-index className="text-accent-soft tabular-nums">
                 01
               </span>{" "}

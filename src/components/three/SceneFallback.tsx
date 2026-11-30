@@ -16,7 +16,8 @@ const POSTERS = {
  *   same object rather than a generic shape. Loaded only when needed.
  */
 export function SceneFallback({ poster = false }: { poster?: boolean }) {
-  const common = { alt: "", sizes: "100vw" };
+  // When shown, the poster is the hero's largest image: fetch it first.
+  const common = { alt: "", sizes: "100vw", loading: "eager" as const, fetchPriority: "high" as const };
   const {
     props: { srcSet: desktop },
   } = getImageProps({ ...common, ...POSTERS.desktop });

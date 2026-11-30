@@ -55,8 +55,9 @@ export const arrivalAnimation: MotionSetup = ({ root, conditions }) => {
   // ---------------------------------------------------------- Stage 01 intro
   const textIntro = gsap
     .timeline({ paused: true, defaults: { ease: EASE.out } })
-    .from('[data-hero="line"]', { yPercent: 112, stagger: 0.12, duration: DURATION.cinematic })
-    .from('[data-hero="fade"]', { autoAlpha: 0, y: 14, stagger: STAGGER.items, duration: DURATION.slow }, 0.35);
+    // Quick enough that the headline (the page's LCP) is fully on screen early.
+    .from('[data-hero="line"]', { yPercent: 112, stagger: 0.08, duration: 1.15 })
+    .from('[data-hero="fade"]', { opacity: 0, y: 14, stagger: STAGGER.items, duration: DURATION.slow }, 0.35);
   const sceneIntro = gsap.to(heroState, { reveal: 1, duration: 2.8, ease: "power2.inOut", paused: true });
 
   if (isSiteReady()) {
@@ -103,18 +104,18 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
   });
 
   // Hidden-until-their-stage blocks. Set inside the timeline so reverting restores them.
-  tl.set('[data-hero-stage="identity"], [data-hero-stage="transform"], [data-hero-stage="outro"]', { autoAlpha: 0 }, 0);
+  tl.set('[data-hero-stage="identity"], [data-hero-stage="transform"], [data-hero-stage="outro"]', { opacity: 0 }, 0);
   tl.fromTo('[data-hero="progress"]', { scaleY: 0 }, { scaleY: 1, duration: 10 }, 0);
 
   // 02 — Identity (0 → 2)
-  tl.to('[data-hero-stage="headline"]', { autoAlpha: 0, yPercent: -18, duration: 0.9 }, 0.15)
-    .set('[data-hero-stage="identity"]', { autoAlpha: 1 }, 0.6)
+  tl.to('[data-hero-stage="headline"]', { opacity: 0, yPercent: -18, duration: 0.9 }, 0.15)
+    .set('[data-hero-stage="identity"]', { opacity: 1 }, 0.6)
     .fromTo('[data-hero="name"]', { yPercent: 105 }, { yPercent: 0, duration: 1.1, ease: "power3.out" }, 0.6)
-    .fromTo('[data-hero="role"]', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, stagger: 0.18, duration: 0.5 }, 1.05)
+    .fromTo('[data-hero="role"]', { opacity: 0, y: 12 }, { opacity: 1, y: 0, stagger: 0.18, duration: 0.5 }, 1.05)
     .to(heroState, { radius: 7.8, azimuth: 0.18, elevation: 0.12, shiftX: 0.23, open: 0.2, rim: 1.05, duration: 2 }, 0);
 
   // 03 — Immersion (2 → 4.2)
-  tl.to('[data-hero-stage="identity"]', { autoAlpha: 0, yPercent: -10, duration: 0.8 }, 3.2).to(
+  tl.to('[data-hero-stage="identity"]', { opacity: 0, yPercent: -10, duration: 0.8 }, 3.2).to(
     heroState,
     {
       radius: 5.2,
@@ -134,8 +135,8 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
   );
 
   // 04 — Transformation (4.2 → 7.2; fully open 6.6 → 7.2)
-  tl.set('[data-hero-stage="transform"]', { autoAlpha: 1 }, 4.3)
-    .fromTo('[data-hero="caption"]', { autoAlpha: 0, x: -28 }, { autoAlpha: 1, x: 0, stagger: 0.55, duration: 0.6 }, 4.4)
+  tl.set('[data-hero-stage="transform"]', { opacity: 1 }, 4.3)
+    .fromTo('[data-hero="caption"]', { opacity: 0, x: -28 }, { opacity: 1, x: 0, stagger: 0.55, duration: 0.6 }, 4.4)
     .to(
       heroState,
       {
@@ -155,7 +156,7 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
       },
       4.2,
     )
-    .to('[data-hero-stage="transform"]', { autoAlpha: 0, duration: 0.5 }, 6.9);
+    .to('[data-hero-stage="transform"]', { opacity: 0, duration: 0.5 }, 6.9);
 
   // 05 — Transition (7.2 → 10)
   tl.to(
@@ -180,8 +181,8 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
     },
     7.2,
   )
-    .set('[data-hero-stage="outro"]', { autoAlpha: 1 }, 7.7)
-    .fromTo('[data-hero="outro"]', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.15, duration: 0.8 }, 7.7)
+    .set('[data-hero-stage="outro"]', { opacity: 1 }, 7.7)
+    .fromTo('[data-hero="outro"]', { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.15, duration: 0.8 }, 7.7)
     .to({}, { duration: 0.4 }, 9.6); // brief hold before the pin releases
 
   // Hand-off into Chapter 02: as Identity rises, the 3D world recedes —
@@ -190,8 +191,8 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
   if (next) {
     gsap
       .timeline({ defaults: { ease: EASE.scrub }, scrollTrigger: { trigger: next, start: "top bottom", end: "top 15%", scrub: true } })
-      .to('[data-hero="scene"]', { autoAlpha: 0, scale: 0.92, yPercent: -6, duration: 1 }, 0)
-      .to('[data-hero-stage="outro"]', { autoAlpha: 0, duration: 0.5 }, 0)
+      .to('[data-hero="scene"]', { opacity: 0, scale: 0.92, yPercent: -6, duration: 1 }, 0)
+      .to('[data-hero-stage="outro"]', { opacity: 0, duration: 0.5 }, 0)
       .to(heroState, { glow: 0.3, dust: 0.4, duration: 1 }, 0);
   }
 }
@@ -200,7 +201,7 @@ function buildMobile(root: HTMLElement) {
   // Text after the headline reveals as it scrolls into view.
   gsap.utils.toArray<HTMLElement>('[data-hero-stage="identity"], [data-hero-stage="transform"], [data-hero-stage="outro"]', root).forEach((block) => {
     gsap.from(block.children, {
-      autoAlpha: 0,
+      opacity: 0,
       y: 28,
       stagger: STAGGER.items,
       duration: DURATION.slow,

@@ -33,7 +33,7 @@ export function Vision() {
           id={chapterHeadingId("vision")}
           className="font-display text-[clamp(3.5rem,14vw,15rem)] leading-[0.82] font-medium tracking-[-0.06em] uppercase md:col-span-12"
         >
-          <span className="block">Eagle</span>
+          <span className="block">Eagle</span>{" "}
           <span className="block pl-[0.5em] text-outline">Labs</span>
         </SplitReveal>
         <Reveal variant="stagger" className="grid gap-6 md:col-span-6 md:col-start-7">

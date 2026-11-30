@@ -24,16 +24,17 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
         id={`project-${project.slug}`}
         tabIndex={-1}
         aria-labelledby={`project-${project.slug}-title`}
-        className="flex h-full flex-col border border-line bg-bg transition-colors duration-500 hover:border-line-strong lg:transition-[opacity,transform,border-color] lg:duration-700 lg:ease-out-expo lg:group-data-[current=false]/project:scale-[0.97] lg:group-data-[current=false]/project:opacity-55"
+        className="flex h-full flex-col border border-line bg-bg transition-colors duration-500 hover:border-line-strong lg:transition-[transform,border-color] lg:duration-700 lg:ease-out-expo lg:group-data-[current=false]/project:scale-[0.97]"
       >
         <ProjectMedia
           project={project}
           index={index}
           sizes="(min-width: 1024px) 60vw, (min-width: 768px) 45vw, 92vw"
-          className="aspect-16/10 border-b border-line group-data-[mode=horizontal]:aspect-auto group-data-[mode=horizontal]:h-[38svh]"
+          // Off-centre projects recede by dimming the cover only — text keeps full contrast.
+          className="aspect-16/10 border-b border-line transition-opacity duration-700 group-data-[mode=horizontal]:aspect-auto group-data-[mode=horizontal]:h-[32svh] [@media(max-height:820px)]:group-data-[mode=horizontal]:h-[25svh] [@media(max-height:760px)]:group-data-[mode=horizontal]:h-[21svh] lg:group-data-[current=false]/project:opacity-45"
         />
 
-        <div className="grid flex-1 gap-6 p-6 md:p-8 lg:grid-cols-12 lg:gap-8">
+        <div className="grid flex-1 gap-6 p-6 md:p-8 lg:grid-cols-12 lg:gap-8 group-data-[mode=horizontal]:gap-5 group-data-[mode=horizontal]:p-6">
           <div className="flex flex-col gap-3 lg:col-span-5">
             <p className="label">
               <span className="text-accent-soft tabular-nums">

@@ -40,7 +40,7 @@ async function scrollToY(page, y) {
   {
     const { ctx, page, errors } = await newPage(browser, { viewport: { width: 1440, height: 900 } });
     const t0 = Date.now();
-    await page.goto(base, { waitUntil: "load" });
+    await page.goto(`${base}/?webgl=force`, { waitUntil: "load" });
     await waitPreloaderGone(page);
     check("desktop: preloader exits", true, `${Date.now() - t0}ms after navigation start`);
     await wait(1800);

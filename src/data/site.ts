@@ -24,8 +24,3 @@ export function placeholder(hint: string): Placeholder {
 export function isPlaceholder(value: unknown): value is Placeholder {
   return typeof value === "object" && value !== null && (value as Placeholder).placeholder === true;
 }
-
-/** Keeps real values; keeps placeholders only while they are shown. */
-export function visibleItems<T>(items: readonly Editable<T>[]): Editable<T>[] {
-  return items.filter((item) => SHOW_PLACEHOLDERS || !isPlaceholder(item));
-}

@@ -34,12 +34,13 @@ export function Identity() {
             id={chapterHeadingId("identity")}
             className="font-display text-[clamp(2.75rem,7.4vw,8.25rem)] leading-[0.92] font-medium tracking-[-0.045em] lg:col-span-8"
           >
-            {content.headline.map((line) => (
+            {content.headline.map((line, i) => (
               <span key={line} data-identity="line" className="relative block">
                 <span className="text-outline">{line}</span>
                 <span data-identity="fill" aria-hidden className="absolute inset-0 text-text">
                   {line}
                 </span>
+                {i < content.headline.length - 1 && " "}
               </span>
             ))}
           </h2>
@@ -67,7 +68,7 @@ export function Identity() {
                     src={photo.src}
                     alt={photo.alt}
                     fill
-                    sizes="(min-width: 1024px) 30vw, 90vw"
+                    sizes="(min-width: 1024px) 30vw, min(90vw, 24rem)"
                     className="object-cover object-[50%_30%]"
                   />
                   {/* Grounds the photo in the page; the image itself is untouched. */}

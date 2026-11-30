@@ -44,7 +44,7 @@ const visible = (page, stage) =>
 
   // ---------------- Desktop: cinematic sequence ----------------
   {
-    const { context, page, errors } = await open(browser, `${base}/?debug3d`, { viewport: { width: 1440, height: 900 } });
+    const { context, page, errors } = await open(browser, `${base}/?debug3d&webgl=force`, { viewport: { width: 1440, height: 900 } });
     // Wait for the scene to compile and the Stage 01 reveal to complete.
     await page.waitForFunction(() => window.__heroState && window.__heroState.reveal > 0.99, null, { timeout: 20000 });
     const setup = await page.evaluate(() => ({
@@ -137,7 +137,7 @@ const visible = (page, stage) =>
 
   // ---------------- Mobile ----------------
   {
-    const { context, page, errors } = await open(browser, `${base}/?debug3d`, { ...devices["iPhone 13"] });
+    const { context, page, errors } = await open(browser, `${base}/?debug3d&webgl=force`, { ...devices["iPhone 13"] });
     await page.waitForFunction(() => window.__heroState && window.__heroState.reveal > 0.99, null, { timeout: 20000 });
     const info = await page.evaluate(() => ({
       mode: document.querySelector('[data-scene="arrival"]').dataset.mode ?? "static",
@@ -164,7 +164,7 @@ const visible = (page, stage) =>
 
   // ---------------- Reduced motion ----------------
   {
-    const { context, page, errors } = await open(browser, `${base}/?debug3d`, { viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    const { context, page, errors } = await open(browser, `${base}/?debug3d&webgl=force`, { viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
     await wait(3000);
     const info = await page.evaluate(() => ({
       mode: document.querySelector('[data-scene="arrival"]').dataset.mode ?? "static",

@@ -37,7 +37,7 @@ const identity: MotionSetup = ({ root, conditions }) => {
 
   if (!conditions.desktop) {
     gsap.from(lines, {
-      autoAlpha: 0,
+      opacity: 0,
       y: 40,
       stagger: STAGGER.lines,
       duration: DURATION.slow,
@@ -50,7 +50,7 @@ const identity: MotionSetup = ({ root, conditions }) => {
       scrollTrigger: { trigger: '[data-identity="portrait"]', start: "top 85%", once: true },
     });
     gsap.from(facts, {
-      autoAlpha: 0,
+      opacity: 0,
       y: 16,
       stagger: STAGGER.items,
       duration: DURATION.slow,
@@ -82,7 +82,7 @@ const identity: MotionSetup = ({ root, conditions }) => {
   });
   const end = (lines.length - 1) * 0.8 + 1;
   tl.fromTo('[data-identity="portrait"]', { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "power2.inOut" }, 0.1)
-    .fromTo(facts, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.18, duration: 0.5 }, end - 0.8)
+    .fromTo(facts, { opacity: 0, y: 16 }, { opacity: 1, y: 0, stagger: 0.18, duration: 0.5 }, end - 0.8)
     .fromTo('[data-identity="progress"]', { scaleX: 0 }, { scaleX: 1, duration: end }, 0)
     .to({}, { duration: 0.35 });
 };
@@ -109,7 +109,7 @@ const journey: MotionSetup = ({ root, conditions }) => {
     if (period) period.textContent = step.dataset.period ?? "";
     if (title) title.textContent = step.dataset.title ?? "";
     if (conditions.motion && count) {
-      gsap.fromTo(count, { yPercent: 40 * direction, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: DURATION.base, overwrite: true });
+      gsap.fromTo(count, { yPercent: 40 * direction, opacity: 0 }, { yPercent: 0, opacity: 1, duration: DURATION.base, overwrite: true });
     }
   };
 
@@ -152,7 +152,7 @@ const journey: MotionSetup = ({ root, conditions }) => {
   );
   steps.forEach((step) => {
     gsap.from(step.querySelectorAll("[data-journey-part]"), {
-      autoAlpha: 0,
+      opacity: 0,
       y: 28,
       stagger: STAGGER.items,
       duration: DURATION.slow,
@@ -173,9 +173,9 @@ const vision: MotionSetup = ({ root, conditions }) => {
 
   gsap
     .timeline({ scrollTrigger: { trigger: root, start: "top 75%", end: "bottom 25%", scrub: true } })
-    .fromTo('[data-vision="tone"]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1, ease: EASE.scrub })
-    .to('[data-vision="tone"]', { autoAlpha: 1, duration: 3 })
-    .to('[data-vision="tone"]', { autoAlpha: 0, duration: 1, ease: EASE.scrub });
+    .fromTo('[data-vision="tone"]', { opacity: 0 }, { opacity: 1, duration: 1, ease: EASE.scrub })
+    .to('[data-vision="tone"]', { opacity: 1, duration: 3 })
+    .to('[data-vision="tone"]', { opacity: 0, duration: 1, ease: EASE.scrub });
 
   gsap.utils.toArray<HTMLElement>('[data-vision="word"]', root).forEach((word) => {
     const depth = Number(word.dataset.depth ?? 1) * (conditions.mobile ? 0.5 : 1);
@@ -201,7 +201,7 @@ const vision: MotionSetup = ({ root, conditions }) => {
     },
   );
   gsap.from('[data-vision="direction"]', {
-    autoAlpha: 0,
+    opacity: 0,
     y: 40,
     stagger: 0.15,
     duration: DURATION.slow,
@@ -224,7 +224,7 @@ const beyond: MotionSetup = ({ root, conditions }) => {
     scrollTrigger: { trigger: '[data-beyond="lines"]', start: "top 75%", once: true },
   });
   gsap.from(q(root, '[data-beyond="theme"]'), {
-    autoAlpha: 0,
+    opacity: 0,
     y: 12,
     stagger: 0.2,
     duration: DURATION.slow + 0.4,
@@ -232,9 +232,9 @@ const beyond: MotionSetup = ({ root, conditions }) => {
   });
   gsap.fromTo(
     '[data-beyond="glow"]',
-    { autoAlpha: 0.2, scale: 0.8 },
+    { opacity: 0.2, scale: 0.8 },
     {
-      autoAlpha: 1,
+      opacity: 1,
       scale: 1.1,
       ease: EASE.scrub,
       scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },

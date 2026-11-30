@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { profile } from "@/data/profile";
+import { jsonLdScript } from "@/lib/seo/jsonLd";
+import { SEO, siteUrl } from "@/lib/seo/site";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no layout shift, no third-party request.
@@ -24,17 +26,29 @@ const mono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-const description = `${profile.name} — ${profile.roles.join(", ")}. Founder of ${profile.company}. ${profile.philosophy.join(" ")}`;
+const base = siteUrl();
 
 export const metadata: Metadata = {
-  title: `${profile.name} — Developer, Founder & Creative Technologist`,
-  description,
+  ...(base && { metadataBase: base, alternates: { canonical: "/" } }),
+  title: SEO.title,
+  description: SEO.description,
   applicationName: profile.name,
   authors: [{ name: profile.name }],
+  creator: profile.name,
+  formatDetection: { telephone: false, address: false, email: false },
   openGraph: {
-    type: "website",
-    title: profile.name,
-    description,
+    type: "profile",
+    siteName: profile.name,
+    title: SEO.title,
+    description: SEO.description,
+    locale: "en_US",
+    firstName: "Caleb",
+    lastName: "Wondwossen",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SEO.title,
+    description: SEO.description,
   },
 };
 
@@ -51,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <style>{`.preloader{display:none!important}`}</style>
         </noscript>
         <SiteShell>{children}</SiteShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(base) }} />
       </body>
     </html>
   );

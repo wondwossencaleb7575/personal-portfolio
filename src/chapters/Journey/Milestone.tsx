@@ -23,7 +23,7 @@ export function Milestone({ milestone, index }: MilestoneProps) {
       data-journey="step"
       data-period={periodText}
       data-title={milestone.title}
-      className="group relative grid gap-4 pb-20 pl-12 transition-opacity duration-700 last:pb-0 md:pl-16 lg:pb-32 lg:data-[active=false]:opacity-40"
+      className="group relative grid gap-4 pb-20 pl-12 last:pb-0 md:pl-16 lg:pb-32"
     >
       <span
         aria-hidden
@@ -38,7 +38,8 @@ export function Milestone({ milestone, index }: MilestoneProps) {
           <Editable value={milestone.exactDate}>{(date) => <span className="label">{date}</span>}</Editable>
         )}
       </div>
-      <h3 data-journey-part className="text-headline">
+      {/* Only the large title dims while another step is being read; small text keeps full contrast. */}
+      <h3 data-journey-part className="text-headline transition-opacity duration-700 lg:group-data-[active=false]:opacity-50">
         {milestone.title}
       </h3>
       <p data-journey-part className="max-w-xl text-lead text-muted">

@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /.e2e-screenshots
+
+# allow the documented, secret-free example
+!.env.example

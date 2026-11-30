@@ -39,12 +39,12 @@ export function Reveal({ as: Tag = "div", variant = "up", delay = 0, className, 
         // Only animate what this heading actually has (no empty-target tweens).
         if (lines.length) tl.from(lines, { yPercent: 112, duration: DURATION.cinematic, stagger: STAGGER.lines }, 0);
         if (rules.length) tl.from(rules, { scaleX: 0, transformOrigin: "0% 50%", duration: DURATION.slow }, 0.1);
-        if (fades.length) tl.from(fades, { autoAlpha: 0, y: 16, duration: DURATION.slow, stagger: STAGGER.items }, 0.35);
+        if (fades.length) tl.from(fades, { opacity: 0, y: 16, duration: DURATION.slow, stagger: STAGGER.items }, 0.35);
         return;
       }
       const targets = variant === "stagger" ? root.children : root;
       gsap.from(targets, {
-        autoAlpha: 0,
+        opacity: 0,
         y: variant === "fade" ? 0 : 36,
         duration: DURATION.slow,
         delay,

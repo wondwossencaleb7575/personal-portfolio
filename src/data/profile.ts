@@ -19,8 +19,6 @@ export const profile = {
   signature: "Ideas → Code → Impact.",
   /** Hero headline (Phase 2), split into display lines. */
   headline: ["Building", "what comes", "next."] as const,
-  summary:
-    "A developer from Ethiopia. After two years learning Python, HTML and CSS, Caleb works as a full-stack web developer, scriptwriter, AI automation builder and problem solver for businesses.",
 } as const;
 
 /** Chapter 02 — The Identity. */

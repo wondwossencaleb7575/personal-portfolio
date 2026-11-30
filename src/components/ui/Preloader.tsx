@@ -12,7 +12,7 @@ import { markSiteReady } from "@/lib/utils/siteReady";
 
 const SEEN_KEY = "caleb:preloader-seen";
 /** Long enough for the brand mark to register on a first visit — no more. */
-const FIRST_VISIT_MIN_MS = 900;
+const FIRST_VISIT_MIN_MS = 450;
 /** Never wait on slow font files longer than this. */
 const FONT_WAIT_MAX_MS = 2500;
 
@@ -37,8 +37,8 @@ function rememberPreloader() {
 /**
  * Branded entrance.
  *
- * Waits only for real readiness (hydration + web fonts + window load,
- * capped at 2.5 s), with a
+ * Waits only for real readiness (hydration + web fonts, capped at 2.5 s),
+ * with a
  * short minimum on the first visit of a session and none afterwards or
  * under reduced motion. There is no fake percentage. It is server-rendered,
  * so it covers the page from the first paint; a CSS failsafe removes it even
@@ -60,25 +60,20 @@ export function Preloader() {
     const reduced = prefersReducedMotion();
     const minDelay = reduced || hasSeenPreloader() || alreadyHidden ? 0 : FIRST_VISIT_MIN_MS;
     const fonts = document.fonts?.ready ?? Promise.resolve();
-    // ScrollTrigger finishes laying out pin spacing on window "load"; a
-    // restored scroll position needs the final page height.
-    const loaded =
-      document.readyState === "complete"
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
 
     let cancelled = false;
     let tl: gsap.core.Timeline | null = null;
     getLenis()?.stop();
 
-    Promise.all([Promise.race([Promise.all([fonts, loaded]), wait(FONT_WAIT_MAX_MS)]), wait(minDelay)]).then(() => {
+    Promise.all([Promise.race([fonts, wait(FONT_WAIT_MAX_MS)]), wait(minDelay)]).then(() => {
       if (cancelled) return;
 
       // Final layout (fonts in) before measuring; honour deep links.
       refreshScroll();
       // A reload returns to where the visitor was (like native browsers);
-      // otherwise a deep link (#chapter) wins. Both are re-applied while
-      // ScrollTrigger finishes laying out pins.
+      // otherwise a deep link (#chapter) wins. Both are re-applied on every
+      // ScrollTrigger refresh for a few seconds, so they stay correct when
+      // pins finish laying out after window "load" — no need to wait for it.
       const saved = consumeSavedScroll();
       const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
       const isReload = navigation?.type === "reload";
@@ -117,7 +112,7 @@ export function Preloader() {
             0.2,
           )
           // The hero intro overlaps the curtain so the hand-off feels continuous.
-          .add(markSiteReady, 0.55);
+          .add(markSiteReady, 0.3);
       }
     });
 

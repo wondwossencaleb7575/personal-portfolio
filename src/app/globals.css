@@ -50,6 +50,13 @@
     border-radius: 2px;
   }
 
+  /* Entrance animations fade with opacity (never visibility), so content stays
+     in the accessibility tree before it animates in. If keyboard focus lands
+     inside something that is still faded out, show it immediately. */
+  [style*="opacity: 0"]:focus-within {
+    opacity: 1 !important;
+  }
+
   /* Targets of in-page navigation receive programmatic focus only. */
   [tabindex="-1"]:focus {
     outline: none;

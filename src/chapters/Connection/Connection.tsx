@@ -40,6 +40,7 @@ export function Connection() {
           {closing.headline.map((line, i) => (
             <span key={line} className={`block ${i === 1 ? "text-accent" : ""}`}>
               {line}
+              {i < closing.headline.length - 1 && " "}
             </span>
           ))}
         </SplitReveal>

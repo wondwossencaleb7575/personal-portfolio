@@ -45,7 +45,7 @@ const cursorState = (page) =>
 
   // ---------------- Desktop (mouse) ----------------
   {
-    const { context, page, errors } = await open(browser, { viewport: { width: 1440, height: 900 } }, "/?debug3d");
+    const { context, page, errors } = await open(browser, { viewport: { width: 1440, height: 900 } }, "/?debug3d&webgl=force");
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
     const vh = 900;
 
@@ -162,7 +162,7 @@ const cursorState = (page) =>
     const early = await page.evaluate(() => Number(getComputedStyle(document.querySelector("#identity blockquote p div:last-of-type")).opacity));
     await scrollTo(page, quoteTop - vh * 0.2, 900);
     const later = await page.evaluate(() => Number(getComputedStyle(document.querySelector("#identity blockquote p div:last-of-type")).opacity));
-    check("type: intro reads in as it scrolls (word highlight)", early < 0.5 && later > early, `${early.toFixed(2)} → ${later.toFixed(2)}`);
+    check("type: intro reads in as it scrolls (word highlight, AA-safe minimum)", early >= 0.55 && early < 0.8 && later > early, `${early.toFixed(2)} → ${later.toFixed(2)}`);
 
     // Contact
     await scrollTo(page, 1e7, 1500);

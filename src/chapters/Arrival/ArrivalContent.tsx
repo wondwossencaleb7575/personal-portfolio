@@ -30,6 +30,7 @@ export function ArrivalContent() {
                 <span data-hero="line" className={`block ${i === 1 ? "text-outline" : ""}`}>
                   {line}
                 </span>
+                {i < profile.headline.length - 1 && " "}
               </span>
             ))}
           </p>

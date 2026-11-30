@@ -21,7 +21,7 @@ interface SplitRevealProps {
  * - `chars`: each character rises out of its own mask in a quick cascade
  *   (display headings). The element keeps an aria-label of its full text,
  *   so screen readers never hear it letter by letter.
- * - `words-scrub`: words brighten from dim to full as the passage scrolls
+ * - `words-scrub`: words brighten from 55% (still AA contrast) to full as the passage scrolls
  *   through the reading line — a reading highlight for one key paragraph.
  *   Words stay real text (no aria rewrite needed).
  *
@@ -51,7 +51,8 @@ export function SplitReveal({ as: Tag = "div", mode, id, className, children }: 
               })
             : gsap.fromTo(
                 self.words,
-                { opacity: 0.22 },
+                // 0.55 keeps unread words at 5.5:1 contrast (WCAG AA) — a highlight, never hidden text.
+                { opacity: 0.55 },
                 {
                   opacity: 1,
                   ease: "none",

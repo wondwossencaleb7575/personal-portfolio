@@ -45,6 +45,8 @@ export function ChapterHeading({ id, lines, aside, size = "display", className }
               <span data-line className={cn("block", style && tone[style])}>
                 {text}
               </span>
+              {/* A real space between lines, so assistive tech doesn't run words together. */}
+              {i < lines.length - 1 && " "}
             </span>
           );
         })}

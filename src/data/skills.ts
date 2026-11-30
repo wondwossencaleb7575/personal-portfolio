@@ -66,7 +66,5 @@ export const skillGroups: readonly SkillGroup[] = [
   },
 ];
 
-export const allSkills = skillGroups.flatMap((group) => group.skills);
-
 /** Current learning interests (content brief) — in progress, not qualifications. */
 export const learningNow = ["AI Engineering", "Prompt Engineering"] as const;
