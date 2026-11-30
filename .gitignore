@@ -43,3 +43,6 @@ next-env.d.ts
 
 # allow the documented, secret-free example
 !.env.example
+
+# Test screenshots written to the repo root by tests/*.e2e.mjs
+/*.png
