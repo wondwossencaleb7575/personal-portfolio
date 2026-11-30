@@ -26,12 +26,12 @@ export function Connection() {
         aria-hidden
         className="pointer-events-none absolute right-[-20%] bottom-[-30%] -z-10 aspect-square w-[min(110vw,64rem)] rounded-full bg-[radial-gradient(circle,var(--color-glow-faint),transparent_65%)]"
       />
-      {/* Closing visual: the opening object returns, faint, behind the last line — a bookend. */}
+      {/* Closing visual: the opening eagle returns, faint, behind the last line — a bookend. */}
       <div
         aria-hidden
         className="pointer-events-none absolute top-0 right-0 -z-10 h-svh w-full opacity-25 [mask-image:radial-gradient(60%_60%_at_70%_40%,black,transparent)] md:w-[70%] md:opacity-35"
       >
-        <Image src="/hero/origin-desktop.webp" alt="" fill sizes="(min-width: 768px) 70vw, 100vw" className="object-cover object-[60%_40%]" />
+        <Image src="/hero/eagle-desktop.webp" alt="" fill sizes="(min-width: 768px) 70vw, 100vw" className="object-cover object-[60%_40%]" />
       </div>
       <ChapterLabel id="connection" />
 

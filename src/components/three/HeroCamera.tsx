@@ -3,23 +3,24 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
-import { heroPointer, heroState } from "@/lib/three/heroState";
+import { heroFocus, heroPointer, heroState } from "@/lib/three/heroState";
 
 const target = new Vector3();
 const desired = new Vector3();
 
 /**
- * Camera rig. Orbits the object (always at the origin) on a sphere described
- * by heroState: radius / azimuth / elevation / fov, animated by the scroll
- * timeline. Composition (object left/right/up) uses the camera's view offset
- * (`shiftX/shiftY`), which slides the frame without changing perspective,
- * so the orbit always stays centred on the object.
+ * Camera rig. Sits on a sphere around the eagle's flight path described by
+ * heroState: radius / azimuth / elevation / fov, animated by the scroll
+ * timeline, and aims at the eagle — following a share of its drift, so the
+ * bird is tracked like a long lens would (heroFocus, written by HeroEagle).
+ * Composition (eagle left/right/up) uses the camera's view offset
+ * (`shiftX/shiftY`), which slides the frame without changing perspective.
  *
  * Layered on top, and always damped so nothing snaps:
  * - Stage 01 dolly: starts further away and settles in as the scene reveals.
  * - Pointer parallax (fine pointers only, a few degrees).
  * - Idle sway on touch devices instead of pointer response.
- * - Portrait screens pull back so the object fits the narrow frame.
+ * - Portrait screens pull back so the eagle's wingspan fits the narrow frame.
  */
 export function HeroCamera({ animate }: { animate: boolean }) {
   const live = useRef({ ready: false, px: 0, py: 0, reveal: 0, time: 0, shiftX: NaN, shiftY: NaN, fov: NaN, w: 0, h: 0 });
@@ -73,7 +74,9 @@ export function HeroCamera({ animate }: { animate: boolean }) {
       radius * Math.sin(elevation),
       radius * Math.cos(elevation) * Math.cos(azimuth),
     );
-    target.set(0, 0, 0);
+    // Follow part of the eagle's drift (not its final fly-past, which should leave frame).
+    const follow = 0.45 * (1 - Math.min(1, Math.max(0, (heroFocus.z - 0.5) / 2.5)));
+    target.set(heroFocus.x * follow, heroFocus.y * follow, 0);
 
     if (!l.ready || !animate) {
       camera.position.copy(desired);

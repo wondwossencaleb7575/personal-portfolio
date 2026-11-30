@@ -78,7 +78,6 @@ export default function SceneCanvas({ onContextLost }: { onContextLost: () => vo
         onCreated={({ gl }) => {
           gl.toneMapping = ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.05;
-          gl.transmissionResolutionScale = quality.transmissionScale;
           gl.domElement.addEventListener("webglcontextlost", onContextLost, { once: true });
           if (new URLSearchParams(window.location.search).has("debug3d")) {
             window.__heroGL = gl;
@@ -87,7 +86,7 @@ export default function SceneCanvas({ onContextLost }: { onContextLost: () => vo
           }
         }}
       >
-        <HeroScene quality={quality} animate={animate} />
+        <HeroScene quality={quality} animate={animate} playing={onScreen && animate} />
         {animate && <AdaptivePixelRatio max={quality.dpr[1]} />}
       </Canvas>
     </div>

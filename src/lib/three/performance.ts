@@ -1,10 +1,10 @@
 /**
  * Quality tiers for the WebGL hero. Decided once when the scene mounts.
  *
- * - high:   desktop — transmission glass, full particle field, light shafts.
- * - medium: tablets, touch laptops — half-resolution transmission, fewer particles.
- * - low:    phones and low-power devices — no transmission pass, no shafts,
- *           fewer blades and particles, lower pixel ratio, no MSAA.
+ * - high:   desktop — the large eagle footage, full dust field, light shafts.
+ * - medium: tablets, touch laptops — the large footage, fewer particles.
+ * - low:    phones and low-power devices — the small footage, no shafts,
+ *           fewer particles, lower pixel ratio, no MSAA.
  *
  * `?quality=high|medium|low` in the URL overrides detection (debugging and
  * visual QA).
@@ -16,50 +16,16 @@ export interface QualitySettings {
   /** Device-pixel-ratio range handed to the R3F Canvas. */
   dpr: [number, number];
   antialias: boolean;
-  /** Real refractive glass (extra render pass) vs. a cheap translucent material. */
-  transmission: boolean;
-  transmissionScale: number;
-  blades: number;
+  /** Which encoding of the eagle footage to stream (see lib/three/eagle.ts). */
+  eagle: "large" | "small";
   particles: number;
   shafts: boolean;
-  /** Tubular segments for the orbital rings. */
-  ringSegments: number;
 }
 
 export const QUALITY: Record<QualityTier, QualitySettings> = {
-  high: {
-    tier: "high",
-    dpr: [1, 1.75],
-    antialias: true,
-    transmission: true,
-    transmissionScale: 1,
-    blades: 12,
-    particles: 520,
-    shafts: true,
-    ringSegments: 220,
-  },
-  medium: {
-    tier: "medium",
-    dpr: [1, 1.5],
-    antialias: true,
-    transmission: true,
-    transmissionScale: 0.5,
-    blades: 12,
-    particles: 280,
-    shafts: true,
-    ringSegments: 160,
-  },
-  low: {
-    tier: "low",
-    dpr: [1, 1.25],
-    antialias: false,
-    transmission: false,
-    transmissionScale: 0.5,
-    blades: 10,
-    particles: 120,
-    shafts: false,
-    ringSegments: 110,
-  },
+  high: { tier: "high", dpr: [1, 1.75], antialias: true, eagle: "large", particles: 420, shafts: true },
+  medium: { tier: "medium", dpr: [1, 1.5], antialias: true, eagle: "large", particles: 240, shafts: true },
+  low: { tier: "low", dpr: [1, 1.25], antialias: false, eagle: "small", particles: 110, shafts: false },
 };
 
 interface NavigatorWithMemory extends Navigator {

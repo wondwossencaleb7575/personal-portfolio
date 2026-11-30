@@ -7,7 +7,7 @@ import { HeroTimeline } from "./HeroTimeline";
  * 01 — The Arrival: the cinematic 3D hero.
  *
  *   HeroTimeline     client boundary; pins and runs ArrivalAnimations
- *   ├─ SceneSlot     lazy WebGL scene ("The Origin") or its static fallback
+ *   ├─ SceneSlot     lazy WebGL scene (the eagle in flight) or its static fallback
  *   └─ ArrivalContent server-rendered words for the five stages
  *
  * Self-contained: the chapter's layout (arrival.css), choreography

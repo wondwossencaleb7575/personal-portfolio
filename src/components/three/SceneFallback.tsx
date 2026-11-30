@@ -2,8 +2,8 @@ import { getImageProps } from "next/image";
 
 /** Poster stills rendered from the live scene (see docs/PHASE2_REPORT.md). */
 const POSTERS = {
-  desktop: { src: "/hero/origin-desktop.webp", width: 2160, height: 1350 },
-  mobile: { src: "/hero/origin-mobile.webp", width: 780, height: 1688 },
+  desktop: { src: "/hero/eagle-desktop.webp", width: 2160, height: 1350 },
+  mobile: { src: "/hero/eagle-mobile.webp", width: 780, height: 1688 },
 };
 
 /**
@@ -12,8 +12,8 @@ const POSTERS = {
  * - Atmosphere (always): layered CSS light, so the hero is never flat black
  *   while the scene loads.
  * - Poster (only when WebGL is unavailable or the context is lost): a still
- *   rendered from the real 3D scene (public/hero/), so the fallback shows the
- *   same object rather than a generic shape. Loaded only when needed.
+ *   rendered from the real hero scene (public/hero/), so the fallback shows the
+ *   same eagle rather than a generic image. Loaded only when needed.
  */
 export function SceneFallback({ poster = false }: { poster?: boolean }) {
   // When shown, the poster is the hero's largest image: fetch it first.

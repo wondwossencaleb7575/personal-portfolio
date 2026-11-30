@@ -14,7 +14,7 @@ const SHAFTS = [
 
 /**
  * Volumetric atmosphere, faked: two soft additive light beams behind the
- * object, falling from above in the rim light's direction. Two quads and
+ * eagle, falling from above in the rim light's direction. Two quads and
  * one texture instead of ray-marched volumes. Enabled on high/medium tiers.
  */
 export function HeroAtmosphere() {

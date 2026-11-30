@@ -8,20 +8,27 @@ import { PALETTE } from "@/lib/three/materials";
 import type { QualitySettings } from "@/lib/three/performance";
 import { HeroAtmosphere } from "./HeroAtmosphere";
 import { HeroCamera } from "./HeroCamera";
-import { HeroLighting } from "./HeroLighting";
-import { HeroObject } from "./HeroObject";
+import { HeroEagle } from "./HeroEagle";
 import { HeroParticles } from "./HeroParticles";
 
+interface HeroSceneProps {
+  quality: QualitySettings;
+  animate: boolean;
+  /** The hero is on screen and motion is allowed: the eagle footage may play. */
+  playing: boolean;
+}
+
 /**
- * Composition root of the hero world. Owns fog and the "ready" handshake:
- * once the environment is baked, shaders are compiled asynchronously
- * (so the first visible frame doesn't hitch), then the Arrival timeline is
- * told it can play the Stage 01 reveal.
+ * Composition root of the hero world: the eagle, the air it flies through
+ * (dust, light shafts, fog) and the camera that follows it. Owns the "ready"
+ * handshake: once the eagle's first frame is on the GPU, shaders are
+ * compiled asynchronously (so the first visible frame doesn't hitch), then
+ * the Arrival timeline is told it can play the Stage 01 reveal.
  */
-export function HeroScene({ quality, animate }: { quality: QualitySettings; animate: boolean }) {
+export function HeroScene({ quality, animate, playing }: HeroSceneProps) {
   const get = useThree((state) => state.get);
-  const [environmentReady, setEnvironmentReady] = useState(false);
-  const handleEnvironmentReady = useCallback(() => setEnvironmentReady(true), []);
+  const [eagleReady, setEagleReady] = useState(false);
+  const handleEagleReady = useCallback(() => setEagleReady(true), []);
 
   useEffect(() => {
     const { scene } = get();
@@ -32,7 +39,7 @@ export function HeroScene({ quality, animate }: { quality: QualitySettings; anim
   }, [get]);
 
   useEffect(() => {
-    if (!environmentReady) return;
+    if (!eagleReady) return;
     let cancelled = false;
     const { gl, scene, camera, invalidate } = get();
     gl.compileAsync(scene, camera)
@@ -46,15 +53,14 @@ export function HeroScene({ quality, animate }: { quality: QualitySettings; anim
       cancelled = true;
       resetHeroSceneReady();
     };
-  }, [environmentReady, get]);
+  }, [eagleReady, get]);
 
   return (
     <>
       <HeroCamera animate={animate} />
-      <HeroLighting onEnvironmentReady={handleEnvironmentReady} />
       {quality.shafts && <HeroAtmosphere />}
-      <HeroObject quality={quality} animate={animate} />
       <HeroParticles count={quality.particles} animate={animate} />
+      <HeroEagle quality={quality} animate={animate} playing={playing} onReady={handleEagleReady} />
     </>
   );
 }

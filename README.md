@@ -7,7 +7,8 @@ Phase 1 laid the foundation (design system, scrolling and animation architecture
 hero "The Origin", Phase 3 completed the eight-chapter story, and Phase 4 added the interaction layer (cinematic
 menu cuts, chapter rail, companion cursor, interactive project previews, selective SplitText, copy-email, scroll
 restoration), and Phase 5 made it production-ready (hardware-only WebGL, faster intro, accessibility fixes,
-SEO metadata/icons/sitemap/JSON-LD, security headers). Reports: [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md), [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md),
+SEO metadata/icons/sitemap/JSON-LD, security headers). The hero's centrepiece is now an eagle in flight, built
+from Caleb's own footage ([`docs/EAGLE_HERO_REPORT.md`](docs/EAGLE_HERO_REPORT.md)). Reports: [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md), [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md),
 [`docs/PHASE3_REPORT.md`](docs/PHASE3_REPORT.md), [`docs/PHASE4_REPORT.md`](docs/PHASE4_REPORT.md),
 [`docs/PHASE5_REPORT.md`](docs/PHASE5_REPORT.md).
 
@@ -70,7 +71,7 @@ src/
     motion/       SmoothScroll (Lenis), ScrollScene, HorizontalTrack, Reveal
     navigation/   Navbar, MenuOverlay, ScrollProgress
     three/        SceneSlot (loader/decider), SceneCanvas (R3F, lazy), SceneFallback (poster),
-                  HeroScene + HeroObject/Lighting/Camera/Particles/Atmosphere
+                  HeroScene + HeroEagle/Camera/Particles/Atmosphere
     ui/           Button, Preloader
   data/           all copy lives here: profile, journey, projects, skills, eagleLabs, beyond, socials,
                   navigation; site.ts holds the placeholder system (SHOW_PLACEHOLDERS)
@@ -78,9 +79,11 @@ src/
   lib/
     animations/   gsap.ts (plugin registration), scenes.ts (chapter timelines), tokens.ts, media.ts
     scroll/       lenis.ts (instance holder), scrollState.ts, scrollTo.ts
-    three/        heroState.ts (GSAP ↔ 3D contract), geometry.ts, materials.ts, performance.ts
+    three/        heroState.ts (GSAP ↔ 3D contract), eagle.ts (footage + shader), geometry.ts, materials.ts,
+                  performance.ts
     utils/        siteReady.ts, webgl.ts, cn.ts
   styles/         tokens.css (design tokens → Tailwind theme), animations.css (CSS-only motion)
+scripts/eagle/    build_eagle_assets.py — rebuilds public/hero/eagle/ from the source footage
 tests/            Playwright acceptance + lifecycle scripts
 ```
 

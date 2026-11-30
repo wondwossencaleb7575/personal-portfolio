@@ -55,8 +55,18 @@ const visible = (page, stage) =>
       h1: document.querySelector("h1")?.textContent,
       calls: window.__heroGL.info.render.calls,
       dpr: window.__heroGL.getPixelRatio(),
+      eagle: window.__heroEagle?.source,
+      videoTime: window.__heroEagle?.video?.currentTime ?? 0,
+      videoSrc: window.__heroEagle?.video?.currentSrc.split("/").pop(),
     }));
+    await wait(800);
+    const videoTime2 = await page.evaluate(() => window.__heroEagle?.video?.currentTime ?? 0);
     check("desktop: hero in cinematic (pinned) mode", setup.mode === "cinematic");
+    check(
+      "eagle: the flight footage loads and plays (large encoding)",
+      setup.eagle === "video" && /flight-large\.(webm|mp4)$/.test(setup.videoSrc || "") && videoTime2 !== setup.videoTime,
+      JSON.stringify({ eagle: setup.eagle, src: setup.videoSrc, t0: setup.videoTime, t1: videoTime2 }),
+    );
     check("desktop: WebGL canvas mounted and revealed", setup.canvas, `quality=${setup.quality} dpr=${setup.dpr}`);
     check("desktop: draw calls within budget (< 60)", setup.calls > 0 && setup.calls < 60, `calls=${setup.calls}`);
     check("desktop: still one Lenis instance", setup.lenisRoots === 1);
@@ -70,7 +80,7 @@ const visible = (page, stage) =>
     };
 
     // Timeline units: 0–10 across the pin. Identity 0.6–3.2, Immersion 2–4.2,
-    // Transformation 4.2–7.2 (fully open 6.6), Transition 7.2–10.
+    // Transformation 4.2–7.2 (bank settled 6.6), Transition 7.2–10.
     await go(0.18);
     const s2 = await state(page);
     check("stage 02: name + roles shown, headline gone", (await visible(page, "identity")) > 0.95 && (await visible(page, "headline")) < 0.05);
@@ -78,17 +88,17 @@ const visible = (page, stage) =>
 
     await go(0.4);
     const s3 = await state(page);
-    check("stage 03: camera approaches the object", s3.radius < 6.5, `radius=${s3.radius} fov=${s3.fov}`);
+    check("stage 03: camera closes in and travels with the eagle", s3.radius < 6.5 && s3.travel > 0.8, `radius=${s3.radius} travel=${s3.travel}`);
 
     await go(0.68);
     const s4 = await state(page);
-    check("stage 04: iris opens, lattice + orbits align", s4.open > 0.8 && s4.lattice > 0.7 && s4.align > 0.7, JSON.stringify({ open: s4.open, lattice: s4.lattice, align: s4.align }));
+    check("stage 04: eagle banks right, wing beat calms", s4.bank > 0.12 && s4.beat < 0.85 && s4.shiftX > 0.18, JSON.stringify({ bank: s4.bank, beat: s4.beat, shiftX: s4.shiftX }));
     check("stage 04: Build/Solve/Launch visible", (await visible(page, "transform")) > 0.95);
     await page.screenshot({ path: `${out}/p2-desktop-stage4.png` });
 
     await go(0.99);
     const s5 = await state(page);
-    check("stage 05: object recomposed right, iris settles", s5.shiftX > 0.2 && s5.open < 0.5 && s5.radius > 8, JSON.stringify({ shiftX: s5.shiftX, open: s5.open, radius: s5.radius }));
+    check("stage 05: eagle flies on past the camera", s5.approach > 0.95 && s5.radius > 8, JSON.stringify({ approach: s5.approach, radius: s5.radius }));
     check("stage 05: outro visible", (await visible(page, "outro")) > 0.95);
 
     // Pin releases into the next chapter.
@@ -155,7 +165,8 @@ const visible = (page, stage) =>
     await page.evaluate((y) => window.scrollTo(0, y), heroHeight);
     await wait(2500);
     const s = await state(page);
-    check("mobile: object still transforms with scroll", s.open > 0.8, `open=${s.open}`);
+    const mobileEagle = await page.evaluate(() => window.__heroEagle?.video?.currentSrc.split("/").pop());
+    check("mobile: eagle flies on with scroll, small encoding", s.approach > 0.3 && /flight-small\./.test(mobileEagle || ""), `approach=${s.approach} src=${mobileEagle}`);
     check("mobile: all hero text reachable", (await visible(page, "outro")) > 0.95 && (await visible(page, "transform")) > 0.95);
     await page.screenshot({ path: `${out}/p2-mobile-end.png` });
     check("mobile: no console errors", errors.length === 0, errors.join(" | "));
@@ -174,7 +185,9 @@ const visible = (page, stage) =>
     }));
     const s = await state(page);
     check("reduced: static layout, no pin, every stage readable", info.mode === "static" && info.pins === 0 && info.stagesVisible, JSON.stringify(info));
-    check("reduced: composed still (no timeline)", s && s.reveal === 1 && s.open === 0.45, JSON.stringify({ reveal: s?.reveal, open: s?.open }));
+    const eagle = await page.evaluate(() => ({ source: window.__heroEagle?.source, videos: performance.getEntriesByType("resource").filter((r) => /flight-/.test(r.name)).length }));
+    check("reduced: composed still, no timeline", s && s.reveal === 1 && s.bank === 0.06 && s.travel === 0, JSON.stringify({ reveal: s?.reveal, bank: s?.bank }));
+    check("reduced: a still frame of the eagle, footage never downloaded", eagle.source === "still" && eagle.videos === 0, JSON.stringify(eagle));
     await page.screenshot({ path: `${out}/p2-reduced.png` });
     check("reduced: no console errors", errors.length === 0, errors.join(" | "));
     await context.close();
@@ -192,7 +205,7 @@ const visible = (page, stage) =>
       return { canvas: !!document.querySelector("canvas"), loaded: img.naturalWidth > 0, src: img.currentSrc.split("?")[1]?.slice(0, 60) };
     });
     await page.screenshot({ path: `${out}/p2-nowebgl.png` });
-    check("no-WebGL: poster of the object shown, no canvas", !info.canvas && info.loaded, JSON.stringify(info));
+    check("no-WebGL: poster of the eagle shown, no canvas", !info.canvas && info.loaded && /eagle/.test(info.src || ""), JSON.stringify(info));
     check("no-WebGL: no console errors", errors.length === 0, errors.join(" | "));
     await noGl.close();
   }
