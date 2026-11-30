@@ -10,7 +10,7 @@ founder of **Eagle Labs** (*Build. Solve. Launch.*). It tells one story in eight
 
 | # | Chapter | What it does |
 | --- | --- | --- |
-| 01 | The Arrival | Pinned WebGL hero: an eagle in flight (Caleb's real footage in a 3D environment), in five scroll stages. Static poster on devices without hardware WebGL. |
+| 01 | The Arrival | Pinned WebGL hero: an eagle in flight (Caleb's eagle picture in a 3D environment), in five scroll stages. Static poster on devices without hardware WebGL. |
 | 02 | The Identity | Portrait, "Turning ideas into digital experiences.", Caleb's own introduction, facts |
 | 03 | The Journey | Grade 9 → September 2025 → May 2026 → August 2026, with a sticky milestone marker |
 | 04 | The Work | Horizontal project showcase on desktop, with real screenshots, previews and detail dialogs |
@@ -124,7 +124,7 @@ Push to `main` and Vercel builds and deploys automatically. Pushes to other bran
 | Eagle Labs logo | (not supplied yet) | The site uses typographic wordmarks. A logo would go in `public/brand/`, used in Vision and the footer. |
 | Favicon, app icons | `src/app/favicon.ico`, `icon.svg`, `apple-icon.png` | The "C." monogram. Replace the files to change them. |
 | Share image | `src/app/opengraph-image.jpg` (+ `.alt.txt`) | 1200×630 |
-| Hero eagle footage | `public/hero/eagle/` | Stacked-alpha flight loop (WebM + MP4, large + standard), AI-upscaled, and a still. Rebuild with `scripts/eagle/build_eagle_assets.py` (see `docs/EAGLE_HERO_REPORT.md`). |
+| Hero eagle picture | `public/hero/eagle/eagle-{large,standard}.webp` | Caleb's eagle picture, AI-upscaled and cut out. Rebuild with `scripts/eagle/build_picture_eagle.py` (see `docs/EAGLE_HERO_REPORT.md`). |
 | Hero fallback posters | `public/hero/eagle-{desktop,mobile}.webp` | Rendered from the live scene. Re-render if the hero changes (see `docs/EAGLE_HERO_REPORT.md`). Also used faintly behind the Connection chapter. |
 
 **Privacy:**

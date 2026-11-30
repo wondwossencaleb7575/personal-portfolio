@@ -86,7 +86,7 @@ export default function SceneCanvas({ onContextLost }: { onContextLost: () => vo
           }
         }}
       >
-        <HeroScene quality={quality} animate={animate} playing={onScreen && animate} />
+        <HeroScene quality={quality} animate={animate} />
         {animate && <AdaptivePixelRatio max={quality.dpr[1]} />}
       </Canvas>
     </div>

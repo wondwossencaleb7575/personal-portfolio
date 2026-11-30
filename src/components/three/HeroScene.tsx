@@ -14,18 +14,16 @@ import { HeroParticles } from "./HeroParticles";
 interface HeroSceneProps {
   quality: QualitySettings;
   animate: boolean;
-  /** The hero is on screen and motion is allowed: the eagle footage may play. */
-  playing: boolean;
 }
 
 /**
  * Composition root of the hero world: the eagle, the air it flies through
  * (dust, light shafts, fog) and the camera that follows it. Owns the "ready"
- * handshake: once the eagle's first frame is on the GPU, shaders are
+ * handshake: once the eagle picture is on the GPU, shaders are
  * compiled asynchronously (so the first visible frame doesn't hitch), then
  * the Arrival timeline is told it can play the Stage 01 reveal.
  */
-export function HeroScene({ quality, animate, playing }: HeroSceneProps) {
+export function HeroScene({ quality, animate }: HeroSceneProps) {
   const get = useThree((state) => state.get);
   const [eagleReady, setEagleReady] = useState(false);
   const handleEagleReady = useCallback(() => setEagleReady(true), []);
@@ -60,7 +58,7 @@ export function HeroScene({ quality, animate, playing }: HeroSceneProps) {
       <HeroCamera animate={animate} />
       {quality.shafts && <HeroAtmosphere />}
       <HeroParticles count={quality.particles} animate={animate} />
-      <HeroEagle quality={quality} animate={animate} playing={playing} onReady={handleEagleReady} />
+      <HeroEagle quality={quality} animate={animate} onReady={handleEagleReady} />
     </>
   );
 }

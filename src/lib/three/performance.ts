@@ -6,10 +6,9 @@
  * - low:    phones and low-power devices — no shafts,
  *           fewer particles, lower pixel ratio, no MSAA.
  *
- * The eagle footage follows the *screen*, not the tier: any laptop- or
- * desktop-width screen with a fine pointer gets the large encoding (sharp on
- * Retina, and easy to decode for any laptop); tablets and phones get the
- * standard one.
+ * The eagle picture follows the *screen*, not the tier: any laptop- or
+ * desktop-width screen with a fine pointer gets the large one (sharp on
+ * Retina); tablets and phones get the standard one.
  *
  * `?quality=high|medium|low` in the URL overrides detection (debugging and
  * visual QA).
@@ -21,7 +20,7 @@ export interface QualitySettings {
   /** Device-pixel-ratio range handed to the R3F Canvas. */
   dpr: [number, number];
   antialias: boolean;
-  /** Which encoding of the eagle footage to stream (see lib/three/eagle.ts). */
+  /** Which size of the eagle picture to load (see lib/three/eagle.ts). */
   eagle: "large" | "standard";
   particles: number;
   shafts: boolean;

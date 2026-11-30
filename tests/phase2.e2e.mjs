@@ -55,17 +55,15 @@ const visible = (page, stage) =>
       h1: document.querySelector("h1")?.textContent,
       calls: window.__heroGL.info.render.calls,
       dpr: window.__heroGL.getPixelRatio(),
-      eagle: window.__heroEagle?.source,
-      videoTime: window.__heroEagle?.video?.currentTime ?? 0,
-      videoSrc: window.__heroEagle?.video?.currentSrc.split("/").pop(),
+      eagle: window.__heroEagle,
+      eagleLoaded: performance.getEntriesByType("resource").some((r) => /eagle-large\.webp/.test(r.name)),
+      videos: performance.getEntriesByType("resource").filter((r) => /\.(webm|mp4)$/.test(r.name)).length,
     }));
-    await wait(800);
-    const videoTime2 = await page.evaluate(() => window.__heroEagle?.video?.currentTime ?? 0);
     check("desktop: hero in cinematic (pinned) mode", setup.mode === "cinematic");
     check(
-      "eagle: the flight footage loads and plays (large encoding)",
-      setup.eagle === "video" && /flight-large\.(webm|mp4)$/.test(setup.videoSrc || "") && videoTime2 !== setup.videoTime,
-      JSON.stringify({ eagle: setup.eagle, src: setup.videoSrc, t0: setup.videoTime, t1: videoTime2 }),
+      "eagle: the picture loads (large, for laptop/desktop screens); no video",
+      setup.eagle?.source === "picture" && setup.eagle?.size === "large" && setup.eagleLoaded && setup.videos === 0,
+      JSON.stringify({ eagle: setup.eagle, loaded: setup.eagleLoaded, videos: setup.videos }),
     );
     check("desktop: WebGL canvas mounted and revealed", setup.canvas, `quality=${setup.quality} dpr=${setup.dpr}`);
     check("desktop: draw calls within budget (< 60)", setup.calls > 0 && setup.calls < 60, `calls=${setup.calls}`);
@@ -92,7 +90,7 @@ const visible = (page, stage) =>
 
     await go(0.68);
     const s4 = await state(page);
-    check("stage 04: eagle banks right, wing beat calms", s4.bank > 0.12 && s4.beat < 0.85 && s4.shiftX > 0.18, JSON.stringify({ bank: s4.bank, beat: s4.beat, shiftX: s4.shiftX }));
+    check("stage 04: eagle banks right into a glide", s4.bank > 0.12 && s4.shiftX > 0.18 && s4.travel < 0.7, JSON.stringify({ bank: s4.bank, shiftX: s4.shiftX, travel: s4.travel }));
     check("stage 04: Build/Solve/Launch visible", (await visible(page, "transform")) > 0.95);
     await page.screenshot({ path: `${out}/p2-desktop-stage4.png` });
 
@@ -165,8 +163,8 @@ const visible = (page, stage) =>
     await page.evaluate((y) => window.scrollTo(0, y), heroHeight);
     await wait(2500);
     const s = await state(page);
-    const mobileEagle = await page.evaluate(() => window.__heroEagle?.video?.currentSrc.split("/").pop());
-    check("mobile: eagle flies on with scroll, standard encoding", s.approach > 0.3 && /flight-standard\./.test(mobileEagle || ""), `approach=${s.approach} src=${mobileEagle}`);
+    const mobileEagle = await page.evaluate(() => window.__heroEagle?.size);
+    check("mobile: eagle flies on with scroll, standard picture", s.approach > 0.3 && mobileEagle === "standard", `approach=${s.approach} size=${mobileEagle}`);
     check("mobile: all hero text reachable", (await visible(page, "outro")) > 0.95 && (await visible(page, "transform")) > 0.95);
     await page.screenshot({ path: `${out}/p2-mobile-end.png` });
     check("mobile: no console errors", errors.length === 0, errors.join(" | "));
@@ -185,9 +183,9 @@ const visible = (page, stage) =>
     }));
     const s = await state(page);
     check("reduced: static layout, no pin, every stage readable", info.mode === "static" && info.pins === 0 && info.stagesVisible, JSON.stringify(info));
-    const eagle = await page.evaluate(() => ({ source: window.__heroEagle?.source, videos: performance.getEntriesByType("resource").filter((r) => /flight-/.test(r.name)).length }));
+    const eagle = await page.evaluate(() => ({ source: window.__heroEagle?.source }));
     check("reduced: composed still, no timeline", s && s.reveal === 1 && s.bank === 0.06 && s.travel === 0, JSON.stringify({ reveal: s?.reveal, bank: s?.bank }));
-    check("reduced: a still frame of the eagle, footage never downloaded", eagle.source === "still" && eagle.videos === 0, JSON.stringify(eagle));
+    check("reduced: the eagle picture is shown, composed and still", eagle.source === "picture", JSON.stringify(eagle));
     await page.screenshot({ path: `${out}/p2-reduced.png` });
     check("reduced: no console errors", errors.length === 0, errors.join(" | "));
     await context.close();

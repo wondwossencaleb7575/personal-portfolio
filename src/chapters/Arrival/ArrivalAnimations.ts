@@ -15,9 +15,9 @@
  *                       lifts above the name as the camera eases in
  *   03 Immersion       text clears; the camera closes in and travels with the
  *                       eagle (dust streams past); key light drops, rim rises
- *   04 Transformation  the eagle banks away to the right and its wing beat
- *                       calms; Build. Solve. Launch. step in on the left
- *   05 Transition      the eagle beats harder and flies up past the viewer;
+ *   04 Transformation  the eagle banks away to the right and settles into a
+ *                       glide; Build. Solve. Launch. step in on the left
+ *   05 Transition      the eagle flies toward the camera and up past the viewer;
  *                       outro + cue; the pin releases, and as Identity rises
  *                       the 3D world recedes (hand-off into Chapter 02)
  * Phones (motion allowed) — natural scroll; text blocks reveal on entry and
@@ -35,7 +35,7 @@ import { isSiteReady, onSiteReady } from "@/lib/utils/siteReady";
 const FRAMING = {
   desktop: { shiftX: 0.2, shiftY: 0.1 },
   tablet: { shiftX: 0.12, shiftY: 0.16, radius: 9.4 },
-  mobile: { shiftX: 0, shiftY: 0.25, radius: 9.6 },
+  mobile: { shiftX: 0, shiftY: 0.25, radius: 10.8 },
 } satisfies Record<string, Partial<HeroState>>;
 
 /** The still shown under reduced motion: the eagle composed, lit, slightly banked. */
@@ -116,13 +116,13 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
     .set('[data-hero-stage="identity"]', { opacity: 1 }, 0.6)
     .fromTo('[data-hero="name"]', { yPercent: 105 }, { yPercent: 0, duration: 1.1, ease: "power3.out" }, 0.6)
     .fromTo('[data-hero="role"]', { opacity: 0, y: 12 }, { opacity: 1, y: 0, stagger: 0.18, duration: 0.5 }, 1.05)
-    .to(heroState, { radius: 7.8, azimuth: 0.06, elevation: 0.1, shiftX: 0.16, shiftY: 0.24, approach: 0.06, rim: 1.05, duration: 2 }, 0);
+    .to(heroState, { radius: 8.2, azimuth: 0.06, elevation: 0.1, shiftX: 0.18, shiftY: 0.15, approach: 0.06, rim: 1.05, duration: 2 }, 0);
 
   // 03 — Immersion (2 → 4.2)
   tl.to('[data-hero-stage="identity"]', { opacity: 0, yPercent: -10, duration: 0.8 }, 3.2).to(
     heroState,
     {
-      radius: 6.2, // close, but not so close the 720p footage softens
+      radius: 6.2, // close, but never magnified past the picture's detail
       azimuth: -0.16,
       elevation: 0.02,
       shiftX: 0,
@@ -130,7 +130,6 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
       fov: 34,
       approach: 0.12,
       bank: -0.08,
-      beat: 1.1,
       key: 0.6,
       rim: 1.6,
       glow: 0.85,
@@ -154,7 +153,6 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
         shiftY: 0.04,
         approach: 0.04,
         bank: 0.16,
-        beat: 0.78,
         glow: 1,
         key: 0.85,
         rim: 1.3,
@@ -177,7 +175,6 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
       fov: 30,
       approach: 1, // flies toward the camera and up past the viewer, fading as it passes
       bank: -0.04,
-      beat: 1.25,
       glow: 0.55,
       key: 1,
       rim: 0.9,
