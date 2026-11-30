@@ -46,3 +46,7 @@ next-env.d.ts
 
 # Test screenshots written to the repo root by tests/*.e2e.mjs
 /*.png
+
+# Python bytecode (scripts/eagle)
+__pycache__/
+*.pyc
