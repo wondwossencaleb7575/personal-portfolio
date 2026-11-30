@@ -124,7 +124,7 @@ Push to `main` and Vercel builds and deploys automatically. Pushes to other bran
 | Eagle Labs logo | (not supplied yet) | The site uses typographic wordmarks. A logo would go in `public/brand/`, used in Vision and the footer. |
 | Favicon, app icons | `src/app/favicon.ico`, `icon.svg`, `apple-icon.png` | The "C." monogram. Replace the files to change them. |
 | Share image | `src/app/opengraph-image.jpg` (+ `.alt.txt`) | 1200×630 |
-| Hero eagle footage | `public/hero/eagle/` | Stacked-alpha flight loop (WebM + MP4, large + small) and a still. Rebuild with `scripts/eagle/build_eagle_assets.py` (see `docs/EAGLE_HERO_REPORT.md`). |
+| Hero eagle footage | `public/hero/eagle/` | Stacked-alpha flight loop (WebM + MP4, large + standard), AI-upscaled, and a still. Rebuild with `scripts/eagle/build_eagle_assets.py` (see `docs/EAGLE_HERO_REPORT.md`). |
 | Hero fallback posters | `public/hero/eagle-{desktop,mobile}.webp` | Rendered from the live scene. Re-render if the hero changes (see `docs/EAGLE_HERO_REPORT.md`). Also used faintly behind the Connection chapter. |
 
 **Privacy:**

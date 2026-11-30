@@ -166,7 +166,7 @@ const visible = (page, stage) =>
     await wait(2500);
     const s = await state(page);
     const mobileEagle = await page.evaluate(() => window.__heroEagle?.video?.currentSrc.split("/").pop());
-    check("mobile: eagle flies on with scroll, small encoding", s.approach > 0.3 && /flight-small\./.test(mobileEagle || ""), `approach=${s.approach} src=${mobileEagle}`);
+    check("mobile: eagle flies on with scroll, standard encoding", s.approach > 0.3 && /flight-standard\./.test(mobileEagle || ""), `approach=${s.approach} src=${mobileEagle}`);
     check("mobile: all hero text reachable", (await visible(page, "outro")) > 0.95 && (await visible(page, "transform")) > 0.95);
     await page.screenshot({ path: `${out}/p2-mobile-end.png` });
     check("mobile: no console errors", errors.length === 0, errors.join(" | "));

@@ -1,10 +1,15 @@
 /**
  * Quality tiers for the WebGL hero. Decided once when the scene mounts.
  *
- * - high:   desktop — the large eagle footage, full dust field, light shafts.
- * - medium: tablets, touch laptops — the large footage, fewer particles.
- * - low:    phones and low-power devices — the small footage, no shafts,
+ * - high:   desktop — full dust field, light shafts.
+ * - medium: tablets, touch laptops, 4-core machines — fewer particles.
+ * - low:    phones and low-power devices — no shafts,
  *           fewer particles, lower pixel ratio, no MSAA.
+ *
+ * The eagle footage follows the *screen*, not the tier: any laptop- or
+ * desktop-width screen with a fine pointer gets the large encoding (sharp on
+ * Retina, and easy to decode for any laptop); tablets and phones get the
+ * standard one.
  *
  * `?quality=high|medium|low` in the URL overrides detection (debugging and
  * visual QA).
@@ -17,15 +22,15 @@ export interface QualitySettings {
   dpr: [number, number];
   antialias: boolean;
   /** Which encoding of the eagle footage to stream (see lib/three/eagle.ts). */
-  eagle: "large" | "small";
+  eagle: "large" | "standard";
   particles: number;
   shafts: boolean;
 }
 
 export const QUALITY: Record<QualityTier, QualitySettings> = {
   high: { tier: "high", dpr: [1, 1.75], antialias: true, eagle: "large", particles: 420, shafts: true },
-  medium: { tier: "medium", dpr: [1, 1.5], antialias: true, eagle: "large", particles: 240, shafts: true },
-  low: { tier: "low", dpr: [1, 1.25], antialias: false, eagle: "small", particles: 110, shafts: false },
+  medium: { tier: "medium", dpr: [1, 1.5], antialias: true, eagle: "standard", particles: 240, shafts: true },
+  low: { tier: "low", dpr: [1, 1.25], antialias: false, eagle: "standard", particles: 110, shafts: false },
 };
 
 interface NavigatorWithMemory extends Navigator {
@@ -48,8 +53,9 @@ export function detectQuality(): QualitySettings {
   const cores = nav.hardwareConcurrency ?? 4;
   const memory = nav.deviceMemory ?? 4;
 
-  if (width < 768 || memory <= 2 || cores <= 2) return QUALITY.low;
-  if (width < 1024 || coarse || cores <= 4) return QUALITY.medium;
+  const eagle = width >= 1024 && !coarse ? "large" : "standard";
+  if (width < 768 || memory <= 2 || cores <= 2) return { ...QUALITY.low, eagle };
+  if (width < 1024 || coarse || cores <= 4) return { ...QUALITY.medium, eagle };
   return QUALITY.high;
 }
 

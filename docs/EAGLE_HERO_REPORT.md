@@ -14,24 +14,32 @@ eagle's wing motion is the bird's own; the depth, light and camera are 3D.
   - 29.6–33.8 s: four natural wing beats, frontal, the bird always fully in frame;
   - chosen by measuring the silhouette in every frame for the cleanest loop and the largest bird (best
     resolution).
-- **The cutout:**
-  - every frame matted with ISNet (rembg), a build-time tool only; it isn't shipped;
-  - mattes cleaned;
-  - edge colours decontaminated: the footage's chroma subsampling bled sky blue into the outline, so edge pixels take
-    the bird's own interior colour and brightness;
-  - the shot's slow drift and zoom removed, the body's own motion kept;
-  - the loop made seamless with a 10-frame cross-fade.
+- **Maximum-sharpness pipeline** (`scripts/eagle/`; build-time tools only, nothing here ships to visitors):
+  1. **AI upscaling:** a window around the bird in every frame is upscaled 4× with Real-ESRGAN
+     (`realesr-general-x4v3`, BSD-3), then supersampled down to 2×. The general model is trained on real compressed
+     footage, so it removes the source's compression smear rather than sharpening it. Run without PyTorch: the
+     published checkpoint is read directly and rebuilt as ONNX (`realesrgan_onnx.py`). Checked frame to frame: the
+     restored feather detail is stable (no shimmer).
+  2. **Precise cutout:** BiRefNet on the upscaled frames, where the eagle fills the model's view.
+  3. **Clean edges:** sky seen through gaps between flight feathers is knocked out (matched against a reconstructed
+     clean sky; the warm-white head and tail are excluded), the matte is tightened by one source pixel (no dark
+     upscaler overshoot line), and edge colours are decontaminated (no blue sky fringe).
+  4. **Stabilisation:** a smooth cubic fit over the clip removes the handheld drift and zoom while keeping the bird's
+     own motion.
+  5. **Seamless loop:**
+     - the loop points (frames 2 → 126) were chosen by matching both the silhouette and the head position;
+     - the remaining 6 px offset is spread as an imperceptible drift across the loop;
+     - the 8 seam frames are optical-flow morphs, guided at the head, so the wings move from one pose into the next
+       instead of showing both.
 - **Delivery format: "stacked alpha" video.** The colour frame sits on top and its matte underneath, so ordinary
   VP9 WebM and H.264 MP4 work in every browser with no alpha codec.
-  - Large (896×512 eagle frame): 643 KB WebM / 505 KB MP4.
-  - Small (672×384): 444 KB / 334 KB.
-  - Still: 24 KB.
-  - **Sharpness pass:** the bird is kept at its native pixels (never scaled down or up in the files) and encoded at
-    high quality. On screen it is held to a modest size, the closest camera stage pulls back slightly, a gentle unsharp
-    mask runs inside the bird only, and the fly-past fades out before the bird is enlarged far beyond its source
-    pixels.
-- **Rebuilding:** `scripts/eagle/build_eagle_assets.py`. Its header documents the full pipeline. The source video
-  isn't in the repository.
+  - Large (1568×896, any laptop- or desktop-width screen; a Retina screen shows the bird at about 1:1): 1.1 MB WebM
+    / 0.99 MB MP4.
+  - Standard (896×512, tablets and phones): 616 KB / 477 KB.
+  - Still: 51 KB.
+  - Which file loads follows the screen, not the CPU, so 4-core laptops get the sharp version too.
+- **Rebuilding:** the header of `scripts/eagle/build_eagle_assets.py` lists every step. The source video isn't in the
+  repository.
 
 ## In the scene
 
@@ -58,7 +66,7 @@ On phones there's natural scroll with no pin: the eagle flies on with the hero's
 
 ## Responsive, accessibility, fallbacks
 
-- **Desktop / tablet:** large footage, light shafts. **Phones:** small footage, no shafts, fewer particles, pixel
+- **Laptops / desktops:** large footage, light shafts. **Tablets / phones:** standard footage; phones also get no shafts, fewer particles, pixel
   ratio ≤ 1.25.
 - **Reduced motion:** a still frame of the eagle (wings raised). The footage is **never downloaded**; there's no
   drift and no timeline.
@@ -77,7 +85,7 @@ On phones there's natural scroll with no pin: the eagle flies on with the hero's
 | Check | Result |
 | --- | --- |
 | `npx tsc --noEmit` / `npx eslint src tests` / `npm run build` | Pass / pass / pass |
-| `phase2` (3D hero) | **32/32**, including new checks: footage loads and plays (large), stages, mobile uses the small footage, reduced motion shows the still without downloading the video, no-WebGL poster, memory stable after scrubbing, context-loss fallback |
+| `phase2` (3D hero) | **32/32**, including new checks: footage loads and plays (large), stages, mobile uses the standard footage, reduced motion shows the still without downloading the video, no-WebGL poster, memory stable after scrubbing, context-loss fallback |
 | `phase1` / `phase3` / `phase4` / `phase5` | 38/38 · 30/30 · 36/36 · 33/33. The other seven chapters are unchanged in function. |
 | `a11y.axe.mjs` | 0 violations (6 states) |
 | `lifecycle.e2e.mjs` (dev, StrictMode) | Pass: one Lenis, pins rebuilt across resize, no console warnings |
@@ -88,13 +96,12 @@ iOS/Android/Safari playback haven't been measured.
 
 ## Limitations
 
-- **Cutout model:** ISNet was used for speed. BiRefNet was slightly crisper on the thinnest wingtips (about 45 min
-  of processing); rerunning step 2 of the script with it and rebuilding would improve them.
-- **Seam:** a faint cross-fade trace is visible for about ⅓ s at the loop seam.
-- **Resolution:** the eagle's resolution is limited by the source: 720p at about 0.75 Mbit/s, likely a
-  messaging-app re-encode, giving about 800 px across at most. On 2× (Retina) screens it is still slightly soft at the
-  closest stage. **The original, uncompressed clip (1080p or 4K) would be the biggest improvement**: rerun the
-  script on it, with no code changes needed.
+- **Seam:** the seam's wings morph cleanly; for about 2 frames (0.07 s) the head is slightly soft, which reads as
+  motion blur during the wing beat.
+- **Resolution:** sharpness is limited by the source: 720p at about 0.75 Mbit/s, likely a messaging-app re-encode.
+  The AI upscaling restores real edges and texture, but it can't recover detail the camera file never held. **The
+  original clip (1080p or 4K) would still be the biggest improvement**: rerun the scripts on it, with no code changes
+  needed.
 - **A 2D plane:** the eagle is always seen from the camera's angle of the footage. Camera moves were kept modest so
   this never reads as flat.
 - **Licensing:** the source clip carries a "sasse" watermark. Caleb confirmed the rights; the watermark isn't in any

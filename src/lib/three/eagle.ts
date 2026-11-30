@@ -2,9 +2,10 @@
  * The hero eagle: assets, loading and its shader.
  *
  * Source: Caleb's own reference footage of a bald eagle in flight (rights
- * confirmed by Caleb). A 4.2-second stretch of four real wing beats was cut
- * out of the sky frame by frame (BiRefNet matting + colour decontamination),
- * stabilised, made seamlessly loopable and encoded as "stacked alpha" video:
+ * confirmed by Caleb). A 4.2-second stretch of four real wing beats was
+ * AI-upscaled 2× (Real-ESRGAN), cut out of the sky frame by frame (BiRefNet
+ * matting + colour decontamination), stabilised, made seamlessly loopable
+ * and encoded as "stacked alpha" video:
  * the colour frame on top, its matte underneath, in one ordinary video file.
  * That plays in every browser (no alpha-video codec needed); the shader below
  * recombines the two halves. Pipeline: scripts/eagle/build_eagle_assets.py.
@@ -25,11 +26,13 @@ interface EagleVideo {
 
 export const EAGLE = {
   video: {
-    large: { webm: "/hero/eagle/flight-large.webm", mp4: "/hero/eagle/flight-large.mp4", frame: { width: 896, height: 512 } },
-    small: { webm: "/hero/eagle/flight-small.webm", mp4: "/hero/eagle/flight-small.mp4", frame: { width: 672, height: 384 } },
-  } satisfies Record<"large" | "small", EagleVideo>,
+    /** Desktop: a Retina screen shows the bird at about 1:1. */
+    large: { webm: "/hero/eagle/flight-large.webm", mp4: "/hero/eagle/flight-large.mp4", frame: { width: 1568, height: 896 } },
+    /** Tablets and phones. */
+    standard: { webm: "/hero/eagle/flight-standard.webm", mp4: "/hero/eagle/flight-standard.mp4", frame: { width: 896, height: 512 } },
+  } satisfies Record<"large" | "standard", EagleVideo>,
   /** A single frame with real alpha: reduced motion, blocked autoplay, slow networks. */
-  still: { src: "/hero/eagle/still.webp", width: 896, height: 512 },
+  still: { src: "/hero/eagle/still.webp", width: 1568, height: 896 },
   /**
    * World-space height of the eagle's frame (the bird fills about 89% of its width).
    * Kept modest on purpose: the source is 720p, so the bird is never blown up far
@@ -42,7 +45,7 @@ export const EAGLE = {
  * Picks the encoding the browser can play: VP9 WebM first (smaller), then
  * H.264 MP4 (Safari and older iOS). Returns null when neither is playable.
  */
-export function pickEagleSource(video: HTMLVideoElement, size: "large" | "small"): string | null {
+export function pickEagleSource(video: HTMLVideoElement, size: "large" | "standard"): string | null {
   const v = EAGLE.video[size];
   if (video.canPlayType('video/webm; codecs="vp9"')) return v.webm;
   if (video.canPlayType('video/mp4; codecs="avc1.4D401F"')) return v.mp4;
@@ -115,7 +118,7 @@ const fragmentShader = /* glsl */ `
   vec3 sharpened(vec2 uv, float a) {
     vec3 c = colour(uv);
     vec3 around = (colour(uv + vec2(uTexel.x, 0.0)) + colour(uv - vec2(uTexel.x, 0.0)) + colour(uv + vec2(0.0, uTexel.y)) + colour(uv - vec2(0.0, uTexel.y))) * 0.25;
-    return max(c + (c - around) * 0.55 * smoothstep(0.9, 1.0, a), vec3(0.0));
+    return max(c + (c - around) * 0.3 * smoothstep(0.9, 1.0, a), vec3(0.0)); // light touch: the frames are already upscaled
   }
 
   vec3 srgbToLinear(vec3 c) {
@@ -129,8 +132,9 @@ const fragmentShader = /* glsl */ `
     // Grade the overcast daylight footage into the night scene: a touch more
     // contrast, lower exposure, the white head and beak kept natural, only the
     // deepest shadows cooled.
-    col = pow(col, vec3(1.12)) * 1.18;
+    col = pow(col, vec3(1.22)) * 1.32; // firmer midtones: contrast is most of perceived sharpness
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = max(mix(vec3(luma), col, 1.15), vec3(0.0)); // a little more of the plumage's natural brown
     col *= mix(0.45, 1.0, uKey);
     col = mix(col * vec3(0.86, 0.92, 1.08), col, smoothstep(0.0, 0.2, luma));
 
@@ -173,7 +177,7 @@ export function createEagleMaterial(): ShaderMaterial & { uniforms: EagleUniform
   const uniforms: EagleUniforms = {
     uMap: { value: null },
     uStacked: { value: 0 },
-    uTexel: { value: new Vector2(1 / 896, 1 / 512) },
+    uTexel: { value: new Vector2(1 / 1568, 1 / 896) },
     uReveal: { value: 0 },
     uKey: { value: 1 },
     uRim: { value: 1 },
