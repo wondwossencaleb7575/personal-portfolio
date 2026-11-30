@@ -15,9 +15,9 @@
  *                       lifts above the name as the camera eases in
  *   03 Immersion       text clears; the camera closes in and travels with the
  *                       eagle (dust streams past); key light drops, rim rises
- *   04 Transformation  the eagle banks away to the right and settles into a
- *                       glide; Build. Solve. Launch. step in on the left
- *   05 Transition      the eagle flies toward the camera and up past the viewer;
+ *   04 Transformation  the eagle banks away to the right and its wing beat
+ *                       calms; Build. Solve. Launch. step in on the left
+ *   05 Transition      the eagle beats harder and flies up past the viewer;
  *                       outro + cue; the pin releases, and as Identity rises
  *                       the 3D world recedes (hand-off into Chapter 02)
  * Phones (motion allowed) — natural scroll; text blocks reveal on entry and
@@ -122,7 +122,7 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
   tl.to('[data-hero-stage="identity"]', { opacity: 0, yPercent: -10, duration: 0.8 }, 3.2).to(
     heroState,
     {
-      radius: 6.2, // close, but never magnified past the picture's detail
+      radius: 6.2, // close, but never magnified past the footage's detail
       azimuth: -0.16,
       elevation: 0.02,
       shiftX: 0,
@@ -130,6 +130,7 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
       fov: 34,
       approach: 0.12,
       bank: -0.08,
+      beat: 1.1,
       key: 0.6,
       rim: 1.6,
       glow: 0.85,
@@ -153,6 +154,7 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
         shiftY: 0.04,
         approach: 0.04,
         bank: 0.16,
+        beat: 0.78,
         glow: 1,
         key: 0.85,
         rim: 1.3,
@@ -175,6 +177,7 @@ function buildCinematic(root: HTMLElement, pinLength: number) {
       fov: 30,
       approach: 1, // flies toward the camera and up past the viewer, fading as it passes
       bank: -0.04,
+      beat: 1.25,
       glow: 0.55,
       key: 1,
       rim: 0.9,

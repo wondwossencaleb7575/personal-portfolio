@@ -8,7 +8,7 @@ hero "The Origin", Phase 3 completed the eight-chapter story, and Phase 4 added 
 menu cuts, chapter rail, companion cursor, interactive project previews, selective SplitText, copy-email, scroll
 restoration), and Phase 5 made it production-ready (hardware-only WebGL, faster intro, accessibility fixes,
 SEO metadata/icons/sitemap/JSON-LD, security headers). The hero's centrepiece is now an eagle in flight, built
-from Caleb's eagle picture ([`docs/EAGLE_HERO_REPORT.md`](docs/EAGLE_HERO_REPORT.md)). Reports: [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md), [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md),
+from an animation of Caleb's eagle picture ([`docs/EAGLE_HERO_REPORT.md`](docs/EAGLE_HERO_REPORT.md)). Reports: [`docs/PHASE1_REPORT.md`](docs/PHASE1_REPORT.md), [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md),
 [`docs/PHASE3_REPORT.md`](docs/PHASE3_REPORT.md), [`docs/PHASE4_REPORT.md`](docs/PHASE4_REPORT.md),
 [`docs/PHASE5_REPORT.md`](docs/PHASE5_REPORT.md).
 
@@ -79,11 +79,11 @@ src/
   lib/
     animations/   gsap.ts (plugin registration), scenes.ts (chapter timelines), tokens.ts, media.ts
     scroll/       lenis.ts (instance holder), scrollState.ts, scrollTo.ts
-    three/        heroState.ts (GSAP ↔ 3D contract), eagle.ts (picture + shader), geometry.ts, materials.ts,
+    three/        heroState.ts (GSAP ↔ 3D contract), eagle.ts (footage + shader), geometry.ts, materials.ts,
                   performance.ts
     utils/        siteReady.ts, webgl.ts, cn.ts
   styles/         tokens.css (design tokens → Tailwind theme), animations.css (CSS-only motion)
-scripts/eagle/    build_picture_eagle.py — rebuilds public/hero/eagle/ from the source picture
+scripts/eagle/    build_eagle_assets.py (+ upscale_frames.py, realesrgan_onnx.py) — rebuilds public/hero/eagle/
 tests/            Playwright acceptance + lifecycle scripts
 ```
 

@@ -25,6 +25,8 @@ export interface HeroState {
   approach: number;
   /** Roll of the eagle in radians (banking into a turn), added to its natural drift. */
   bank: number;
+  /** Wing-beat speed: playback rate of the real flight footage (1 = as filmed). */
+  beat: number;
   /** Soft blue backlight halo behind the eagle. */
   glow: number;
   /** Key (front light on the plumage) and rim (electric-blue edge light) levels. */
@@ -45,6 +47,7 @@ export const HERO_DEFAULTS: Readonly<HeroState> = {
   shiftY: 0.08,
   approach: 0,
   bank: 0,
+  beat: 1,
   glow: 0.55,
   key: 1,
   rim: 0.8,

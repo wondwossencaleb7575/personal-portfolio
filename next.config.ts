@@ -17,7 +17,7 @@ const csp = [
   "img-src 'self' blob: data:",
   "font-src 'self'",
   "connect-src 'self'",
-  "media-src 'none'",
+  "media-src 'self'", // the hero eagle's flight footage (public/hero/eagle), same origin only
   "object-src 'none'",
   "frame-src 'none'",
   "base-uri 'self'",
