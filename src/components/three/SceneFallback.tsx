@@ -3,7 +3,7 @@ import { getImageProps } from "next/image";
 /** Poster stills rendered from the live scene (see docs/PHASE2_REPORT.md). */
 const POSTERS = {
   desktop: { src: "/hero/eagle-desktop.webp", width: 2160, height: 1350 },
-  mobile: { src: "/hero/eagle-mobile.webp", width: 780, height: 1688 },
+  mobile: { src: "/hero/eagle-mobile.webp", width: 780, height: 1328 },
 };
 
 /**
